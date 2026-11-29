@@ -236,8 +236,20 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'api_key',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: '3.8-max',
+            default_variant: '4-max',
             variants: {
+                // Qwen4-Max (2026-11-16): 1M context; max output 131,072 without
+                // thinking, 262,144 thinking + answer combined
+                // (help.aliyun.com/zh/model-studio/claude-code). Anthropic
+                // max_tokens counts thinking, so the combined cap applies. Verified
+                // live: pay-as-you-go returns 200; upstream silently clamps.
+                '4-max': {
+                    model_key: 'qwen4-max',
+                    display_name: 'Qwen4 Max',
+                    model_id: 'qwen4-max',
+                    max_tokens: 262144,
+                    context_window: 1000000,
+                },
                 // GA release of Qwen3.8 Max dropped the -preview suffix and opened
                 // pay-as-you-go access (the preview was Token-Plan-only and 403'd
                 // pay-go keys; verified live that the GA id returns 200 here).
@@ -282,8 +294,17 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'api_key',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: '3.8-max',
+            default_variant: '4-max',
             variants: {
+                // Bailian's Claude Code guide uses qwen4-max as the Token Plan opus
+                // model. Unverified live: the test subscription 403s
+                // AccessDenied.Unpurchased for every model.
+                '4-max': {
+                    display_name: 'Qwen4 Max (Token Plan)',
+                    model_id: 'qwen4-max',
+                    max_tokens: 262144,
+                    context_window: 1000000,
+                },
                 '3.8-max': {
                     display_name: 'Qwen3.8 Max (Token Plan)',
                     // GA id; the retired qwen3.8-max-preview id still answers upstream
@@ -326,8 +347,16 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'api_key',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: '5.3',
+            default_variant: '5.4',
             variants: {
+                // GLM-5.4 (2026-11-23): 1M context; the upstream itself enforces
+                // max_tokens in [1, 131072] (error 1210). Verified live on Coding Plan.
+                '5.4': {
+                    display_name: 'GLM-5.4 (Coding Plan)',
+                    model_id: 'glm-5.4',
+                    max_tokens: 131072,
+                    context_window: 1000000,
+                },
                 // GLM-5.3 always runs with reasoning enabled (low/high/max, default
                 // max); upstream rejects thinking.type: "disabled".
                 '5.3': {
@@ -366,8 +395,16 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'api_key',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: '5.3',
+            default_variant: '5.4',
             variants: {
+                // Z.ai opened GLM-5.4 to Coding Plan users on 2026-11-23; same specs
+                // as CN. Unverified live (no GLM_GLOBAL_API_KEY on hand).
+                '5.4': {
+                    display_name: 'GLM-5.4 (Global)',
+                    model_id: 'glm-5.4',
+                    max_tokens: 131072,
+                    context_window: 1000000,
+                },
                 '5.3': {
                     display_name: 'GLM-5.3 (Global)',
                     model_id: 'glm-5.3',
@@ -672,43 +709,50 @@ exports.DEFAULT_CONFIG = {
         'minimax-global-m3.1': 'minimax-global-m3.1-flash',
         'minimax-global-m3.1-flash': 'minimax-global-m3.1-flash',
         'minimax-io-flash': 'minimax-global-m3.1-flash',
-        qwen: 'qwen3.8-max',
-        tongyi: 'qwen3.8-max',
+        qwen: 'qwen4-max',
+        tongyi: 'qwen4-max',
+        qwen4: 'qwen4-max',
+        'qwen4-max': 'qwen4-max',
         'qwen3.8': 'qwen3.8-max',
         'qwen3.8-max': 'qwen3.8-max',
         'qwen-max': 'qwen3.7-max',
         'qwen3.7-max': 'qwen3.7-max',
         'qwen3.7': 'qwen3.7-max',
-        'qwen-plan': 'qwen-plan-3.8-max',
+        'qwen-plan': 'qwen-plan-4-max',
+        'qwen-plan-4': 'qwen-plan-4-max',
+        'qwen-plan-4-max': 'qwen-plan-4-max',
         'qwen-plan-3.8': 'qwen-plan-3.8-max',
         'qwen-plan-3.8-max': 'qwen-plan-3.8-max',
-        'qwen-plan-max': 'qwen-plan-3.8-max',
+        'qwen-plan-max': 'qwen-plan-4-max',
         'qwen-plan-3.7': 'qwen-plan-3.7-max',
         'qwen-plan-3.7-max': 'qwen-plan-3.7-max',
         'qwen-flash': 'qwen3.8-flash',
         'qwen3.8-flash': 'qwen3.8-flash',
         'qwen-plan-flash': 'qwen-plan-3.8-flash',
         'qwen-plan-3.8-flash': 'qwen-plan-3.8-flash',
-        glm: 'glm-plan-5.3',
+        glm: 'glm-plan-5.4',
+        'glm-5.4': 'glm-plan-5.4',
         'glm-5.3': 'glm-plan-5.3',
         'glm-5.2': 'glm-plan-5.2',
-        zhipu: 'glm-plan-5.3',
-        chatglm: 'glm-plan-5.3',
-        'glm-plan': 'glm-plan-5.3',
+        zhipu: 'glm-plan-5.4',
+        chatglm: 'glm-plan-5.4',
+        'glm-plan': 'glm-plan-5.4',
+        'glm-plan-5.4': 'glm-plan-5.4',
         'glm-plan-5.3': 'glm-plan-5.3',
         'glm-plan-5.2': 'glm-plan-5.2',
         'glm-flash': 'glm-plan-5.3-flash',
         'glm-5.3-flash': 'glm-plan-5.3-flash',
         'glm-plan-flash': 'glm-plan-5.3-flash',
         'glm-plan-5.3-flash': 'glm-plan-5.3-flash',
-        'glm-global': 'glm-global-5.3',
+        'glm-global': 'glm-global-5.4',
+        'glm-global-5.4': 'glm-global-5.4',
         'glm-global-5.3': 'glm-global-5.3',
         'glm-global-5.2': 'glm-global-5.2',
         'glm-global-flash': 'glm-global-5.3-flash',
         'glm-global-5.3-flash': 'glm-global-5.3-flash',
         'zai-flash': 'glm-global-5.3-flash',
-        zai: 'glm-global-5.3',
-        'z-ai': 'glm-global-5.3',
+        zai: 'glm-global-5.4',
+        'z-ai': 'glm-global-5.4',
         step: 'step-5-preview',
         'step-5': 'step-5-preview',
         step5: 'step-5-preview',
@@ -1420,8 +1464,16 @@ providers:
     console_url: https://dashscope.console.aliyun.com/
     auth_header: x-api-key
     auth_type: api_key
-    default_variant: 3.8-max
+    default_variant: 4-max
     variants:
+      # Qwen4 Max：1M 上下文；非思考最大输出 131,072，思考+回答合计最大 262,144
+      # （help.aliyun.com/zh/model-studio/claude-code），按量付费实测 200
+      4-max:
+        model_key: qwen4-max
+        display_name: "Qwen4 Max"
+        model_id: qwen4-max
+        max_tokens: 262144
+        context_window: 1000000
       # Qwen3.8 Max 正式版（GA 去掉 -preview 后缀）已开放按量付费，实测 200
       3.8-max:
         model_key: qwen3.8-max
@@ -1454,8 +1506,14 @@ providers:
     console_url: https://platform.qianwenai.com/
     auth_header: x-api-key
     auth_type: api_key
-    default_variant: 3.8-max
+    default_variant: 4-max
     variants:
+      # 百炼 Claude Code 文档的 Token Plan 示例以 qwen4-max 作为 opus 模型
+      4-max:
+        display_name: "Qwen4 Max (Token Plan)"
+        model_id: qwen4-max
+        max_tokens: 262144
+        context_window: 1000000
       3.8-max:
         display_name: "Qwen3.8 Max (Token Plan)"
         # GA id；旧 qwen3.8-max-preview 上游暂可用但已弃用
@@ -1488,8 +1546,14 @@ providers:
     console_url: https://bigmodel.cn/claude-code
     auth_header: x-api-key
     auth_type: api_key
-    default_variant: "5.3"
+    default_variant: "5.4"
     variants:
+      # GLM-5.4：1M 上下文，上游强制 max_tokens ∈ [1, 131072]，Coding Plan 实测可用
+      5.4:
+        display_name: "GLM-5.4 (Coding Plan)"
+        model_id: glm-5.4
+        max_tokens: 131072
+        context_window: 1000000
       # GLM-5.3 强制开启思考（low/high/max，默认 max），不支持关闭
       5.3:
         display_name: "GLM-5.3 (Coding Plan)"
@@ -1519,8 +1583,13 @@ providers:
     console_url: https://z.ai/model-api
     auth_header: x-api-key
     auth_type: api_key
-    default_variant: "5.3"
+    default_variant: "5.4"
     variants:
+      5.4:
+        display_name: "GLM-5.4 (Global)"
+        model_id: glm-5.4
+        max_tokens: 131072
+        context_window: 1000000
       5.3:
         display_name: "GLM-5.3 (Global)"
         model_id: glm-5.3
@@ -1786,43 +1855,50 @@ aliases:
   minimax-global-m3.1: minimax-global-m3.1-flash
   minimax-global-m3.1-flash: minimax-global-m3.1-flash
   minimax-io-flash: minimax-global-m3.1-flash
-  qwen: qwen3.8-max
-  tongyi: qwen3.8-max
+  qwen: qwen4-max
+  tongyi: qwen4-max
+  qwen4: qwen4-max
+  qwen4-max: qwen4-max
   qwen3.8: qwen3.8-max
   qwen3.8-max: qwen3.8-max
   qwen-max: qwen3.7-max
   qwen3.7-max: qwen3.7-max
   qwen3.7: qwen3.7-max
-  qwen-plan: qwen-plan-3.8-max
+  qwen-plan: qwen-plan-4-max
+  qwen-plan-4: qwen-plan-4-max
+  qwen-plan-4-max: qwen-plan-4-max
   qwen-plan-3.8: qwen-plan-3.8-max
   qwen-plan-3.8-max: qwen-plan-3.8-max
-  qwen-plan-max: qwen-plan-3.8-max
+  qwen-plan-max: qwen-plan-4-max
   qwen-plan-3.7: qwen-plan-3.7-max
   qwen-plan-3.7-max: qwen-plan-3.7-max
   qwen-flash: qwen3.8-flash
   qwen3.8-flash: qwen3.8-flash
   qwen-plan-flash: qwen-plan-3.8-flash
   qwen-plan-3.8-flash: qwen-plan-3.8-flash
-  glm: glm-plan-5.3
+  glm: glm-plan-5.4
+  glm-5.4: glm-plan-5.4
   glm-5.3: glm-plan-5.3
   glm-5.2: glm-plan-5.2
-  zhipu: glm-plan-5.3
-  chatglm: glm-plan-5.3
-  glm-plan: glm-plan-5.3
+  zhipu: glm-plan-5.4
+  chatglm: glm-plan-5.4
+  glm-plan: glm-plan-5.4
+  glm-plan-5.4: glm-plan-5.4
   glm-plan-5.3: glm-plan-5.3
   glm-plan-5.2: glm-plan-5.2
   glm-flash: glm-plan-5.3-flash
   glm-5.3-flash: glm-plan-5.3-flash
   glm-plan-flash: glm-plan-5.3-flash
   glm-plan-5.3-flash: glm-plan-5.3-flash
-  glm-global: glm-global-5.3
+  glm-global: glm-global-5.4
+  glm-global-5.4: glm-global-5.4
   glm-global-5.3: glm-global-5.3
   glm-global-5.2: glm-global-5.2
   glm-global-flash: glm-global-5.3-flash
   glm-global-5.3-flash: glm-global-5.3-flash
   zai-flash: glm-global-5.3-flash
-  zai: glm-global-5.3
-  z-ai: glm-global-5.3
+  zai: glm-global-5.4
+  z-ai: glm-global-5.4
   step: step-5-preview
   step-5: step-5-preview
   step5: step-5-preview

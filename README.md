@@ -8,7 +8,7 @@
 
 **Switch between 40+ third-party models mid-conversation — no restarts, no config editing.**
 
-ccmr is a lightweight gateway that runs on your machine: Claude Code talks to it, and it forwards every request verbatim to whichever model you pick — DeepSeek, Kimi, Qwen, GLM, MiniMax, Step, MiMo, Doubao Seed or LongCat, 45 models across 9 vendors, all prewired. Type `/model kimi` in a session and the very next message runs on Kimi. When a key dies, the error tells you exactly which env var to fix, where to get a new key, and the command that verifies it. Config edits hot-reload in about a second. Loopback-only by default; everything stays local.
+ccmr is a lightweight gateway that runs on your machine: Claude Code talks to it, and it forwards every request verbatim to whichever model you pick — DeepSeek, Kimi, Qwen, GLM, MiniMax, Step, MiMo, Doubao Seed or LongCat, 49 models across 9 vendors, all prewired. Type `/model kimi` in a session and the very next message runs on Kimi. When a key dies, the error tells you exactly which env var to fix, where to get a new key, and the command that verifies it. Config edits hot-reload in about a second. Loopback-only by default; everything stays local.
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -38,7 +38,7 @@ For most setups, switching models means editing env vars or config files and res
 |---|---|---|---|
 | Switching models | Edit file + restart | Edit file + restart | **`/model` in-session, instant** |
 | Conversation context | Lost on restart | Lost on restart | **Preserved** |
-| Built-in models | Fill in per-vendor endpoints/IDs | Enter per vendor | **45 models / 9 vendors prewired, alias to pick** |
+| Built-in models | Fill in per-vendor endpoints/IDs | Enter per vendor | **49 models / 9 vendors prewired, alias to pick** |
 | Key health | You find out on failure | — | **`ccmr doctor`: one tiny real request per model** |
 | On a 401 | One raw passthrough line | — | **Vendor text kept + which var, which console, which command** |
 | Usage stats | — | — | **Per-model requests / errors / tokens** |
@@ -129,7 +129,7 @@ ccmr claude --permission-mode acceptEdits --ide
 
 ## Supported models
 
-45 models across 9 vendors; short names and version aliases both work everywhere (`/model`, `ccmr use`, `--model`).
+49 models across 9 vendors; short names and version aliases both work everywhere (`/model`, `ccmr use`, `--model`).
 
 | Model | Aliases | Provider |
 |--------|----------|--------|
@@ -140,10 +140,10 @@ ccmr claude --permission-mode acceptEdits --ide
 | `kimi-plan-k3-1m` / `kimi-plan-k3` / `kimi-plan-for-coding` / `kimi-plan-for-coding-highspeed` | `kimi-plan`, `kimi-for-coding` | Kimi Code membership (coding plans) |
 | `minimax-m3` / `minimax-m3.1-flash` | `minimax`, `mm`, `minimax-flash`, `mm-flash` | MiniMax CN |
 | `minimax-global-m3` / `minimax-global-m3.1-flash` | `minimax-global`, `minimax-io`, `minimax-global-flash` | MiniMax Global |
-| `qwen3.8-max` / `qwen3.7-max` / `qwen3.8-flash` | `qwen`, `tongyi`, `qwen-max`, `qwen-flash` | Alibaba Cloud (pay-as-you-go) |
-| `qwen-plan-3.8-max` / `qwen-plan-3.7-max` / `qwen-plan-3.8-flash` | `qwen-plan`, `qwen-plan-max`, … | Qwen Token Plan (subscription) |
-| `glm-plan-5.3` / `glm-plan-5.2` / `glm-plan-5.3-flash` | `glm`, `zhipu`, `chatglm`, `glm-flash` | Zhipu GLM Coding Plan (subscription) |
-| `glm-global-5.3` / `glm-global-5.2` / `glm-global-5.3-flash` | `glm-global`, `zai`, `zai-flash` | Z.ai (international) |
+| `qwen4-max` / `qwen3.8-max` / `qwen3.7-max` / `qwen3.8-flash` | `qwen`, `tongyi`, `qwen4`, `qwen-max`, `qwen-flash` | Alibaba Cloud (pay-as-you-go) |
+| `qwen-plan-4-max` / `qwen-plan-3.8-max` / `qwen-plan-3.7-max` / `qwen-plan-3.8-flash` | `qwen-plan`, `qwen-plan-max`, … | Qwen Token Plan (subscription) |
+| `glm-plan-5.4` / `glm-plan-5.3` / `glm-plan-5.2` / `glm-plan-5.3-flash` | `glm`, `zhipu`, `chatglm`, `glm-flash` | Zhipu GLM Coding Plan (subscription) |
+| `glm-global-5.4` / `glm-global-5.3` / `glm-global-5.2` / `glm-global-5.3-flash` | `glm-global`, `zai`, `zai-flash` | Z.ai (international) |
 | `step-5-preview` | `step`, `step-5`, `stepfun` | StepFun (pay-as-you-go) |
 | `step-plan-5-preview` | `step-plan`, `stepplan` | StepFun Step Plan (subscription) |
 | `mimo-v2.5-pro` / `mimo-v2.5` | `mimo`, `mimo-pro`, `xiaomi` | MiMo Token Plan (SGP) |
@@ -258,8 +258,8 @@ Switching models in gateway mode never touches your official setup. In-session s
 
 ```text
 > /model deepseek       # DeepSeek
-> /model qwen-plan      # Qwen3.8 Max via Token Plan
-> /model glm            # GLM-5.3 via Coding Plan
+> /model qwen-plan      # Qwen4 Max via Token Plan
+> /model glm            # GLM-5.4 via Coding Plan
 > /model step           # Step 5 Preview
 > /model kimi-highspeed # Kimi K2.7 Code HighSpeed
 ```
@@ -295,6 +295,12 @@ npm test        # vitest, fast and offline
 ```
 
 ## Changelog
+
+### v1.26.0 — Qwen4 Max, GLM-5.4
+
+- **Qwen4-Max** as the new Qwen default on both Alibaba providers: `qwen4-max` (pay-as-you-go; `qwen` / `tongyi` / `qwen4` now point here) and `qwen-plan-4-max` (Token Plan; `qwen-plan` / `qwen-plan-max`). 1M context; max output 262,144 thinking + answer combined (131,072 without thinking), per Bailian's Claude Code guide. 3.8 / 3.7 stay available by version alias; `qwen-max` still pins 3.7.
+- **GLM-5.4** as the new GLM default: `glm-plan-5.4` (Coding Plan; `glm` / `zhipu` / `glm-plan`) and `glm-global-5.4` (Z.ai; `glm-global` / `zai`). 1M context, 128K max output (the upstream enforces `max_tokens ≤ 131072`). GLM-5.3 stays as `glm-5.3` / `glm-plan-5.3` / `glm-global-5.3`.
+- If your own `models.yaml` pins `qwen` / `glm` aliases, it keeps winning over these new defaults.
 
 ### v1.25.0 — OpenAI-compatible endpoints
 

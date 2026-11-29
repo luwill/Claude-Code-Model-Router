@@ -168,8 +168,8 @@ describe('Qwen 3.8 GA: pay-go restored as default, Token Plan on the GA id', () 
     expect(model).toBeDefined();
     expect(model.model_id).toBe('qwen3.8-max');
     expect(model.api_key_env).toBe('QWEN_API_KEY');
-    expect(manager.resolveModelName('qwen')).toBe('qwen3.8-max');
-    expect(manager.resolveModelName('tongyi')).toBe('qwen3.8-max');
+    expect(manager.resolveModelName('qwen')).toBe('qwen4-max');
+    expect(manager.resolveModelName('tongyi')).toBe('qwen4-max');
     expect(manager.resolveModelName('qwen3.8')).toBe('qwen3.8-max');
     expect(manager.resolveModelName('qwen3.8-max')).toBe('qwen3.8-max');
     // 3.7 stays available under its versioned aliases
@@ -198,7 +198,7 @@ describe('Qwen 3.8 GA: pay-go restored as default, Token Plan on the GA id', () 
     );
     expect(model.api_key_env).toBe('QWEN_PLAN_API_KEY');
     expect(model.auth_type).toBe('api_key');
-    expect(manager.resolveModelName('qwen-plan')).toBe('qwen-plan-3.8-max');
+    expect(manager.resolveModelName('qwen-plan-3.8')).toBe('qwen-plan-3.8-max');
     expect(config.models['qwen-plan-3.7-max'].model_id).toBe('qwen3.7-max');
     expect(config.models['qwen-plan-3.7-max'].api_key_env).toBe('QWEN_PLAN_API_KEY');
   });
@@ -221,15 +221,15 @@ describe('GLM: Coding-Plan-only provider (no domestic pay-go Anthropic channel)'
     expect(model.base_url).toBe('https://open.bigmodel.cn/api/anthropic');
     expect(model.api_key_env).toBe('GLM_PLAN_API_KEY');
     expect(model.auth_type).toBe('api_key');
-    expect(manager.resolveModelName('glm-plan')).toBe('glm-plan-5.3');
+    expect(manager.resolveModelName('glm-plan-5.3')).toBe('glm-plan-5.3');
   });
 
   it('keeps every legacy glm alias working against the renamed provider', () => {
     // The rename must not break /model glm for existing users.
     expect(config.models['glm-5.2']).toBeUndefined();
-    expect(manager.resolveModelName('glm')).toBe('glm-plan-5.3');
-    expect(manager.resolveModelName('zhipu')).toBe('glm-plan-5.3');
-    expect(manager.resolveModelName('chatglm')).toBe('glm-plan-5.3');
+    expect(manager.resolveModelName('glm')).toBe('glm-plan-5.4');
+    expect(manager.resolveModelName('zhipu')).toBe('glm-plan-5.4');
+    expect(manager.resolveModelName('chatglm')).toBe('glm-plan-5.4');
     expect(manager.resolveModelName('glm-5.2')).toBe('glm-plan-5.2');
   });
 
@@ -277,9 +277,9 @@ describe('GLM-5.3: new flagship default on both plan endpoints', () => {
     expect(model.model_id).toBe('glm-5.3');
     expect(model.max_tokens).toBe(131072);
     expect(model.context_window).toBe(1000000);
-    expect(manager.resolveModelName('glm-global')).toBe('glm-global-5.3');
-    expect(manager.resolveModelName('zai')).toBe('glm-global-5.3');
-    expect(manager.resolveModelName('z-ai')).toBe('glm-global-5.3');
+    expect(manager.resolveModelName('glm-global-5.3')).toBe('glm-global-5.3');
+    expect(manager.resolveModelName('zai')).toBe('glm-global-5.4');
+    expect(manager.resolveModelName('z-ai')).toBe('glm-global-5.4');
   });
 });
 
@@ -388,7 +388,7 @@ describe('1M context suffix: Claude Code interop', () => {
 
   it('strips the suffix before alias resolution, not after', () => {
     expect(manager.resolveModelName('ds-4.1[1m]')).toBe('deepseek-flash');
-    expect(manager.resolveModelName('glm[1m]')).toBe('glm-plan-5.3');
+    expect(manager.resolveModelName('glm[1m]')).toBe('glm-plan-5.4');
   });
 
   it('adds the suffix only at or above a 1M window', () => {
@@ -530,7 +530,7 @@ describe('GLM-5.3-Flash: multimodal flash tier on both plan endpoints', () => {
     expect(manager.resolveModelName('glm-flash')).toBe('glm-plan-5.3-flash');
     expect(manager.resolveModelName('glm-5.3-flash')).toBe('glm-plan-5.3-flash');
     expect(manager.resolveModelName('glm-plan-flash')).toBe('glm-plan-5.3-flash');
-    expect(manager.resolveModelName('glm')).toBe('glm-plan-5.3');
+    expect(manager.resolveModelName('glm')).toBe('glm-plan-5.4');
   });
 
   it('adds glm-5.3-flash to the Z.ai global provider without moving the default', () => {
@@ -545,7 +545,7 @@ describe('GLM-5.3-Flash: multimodal flash tier on both plan endpoints', () => {
     expect(model.api_key_env).toBe('GLM_GLOBAL_API_KEY');
     expect(manager.resolveModelName('glm-global-flash')).toBe('glm-global-5.3-flash');
     expect(manager.resolveModelName('zai-flash')).toBe('glm-global-5.3-flash');
-    expect(manager.resolveModelName('glm-global')).toBe('glm-global-5.3');
+    expect(manager.resolveModelName('glm-global')).toBe('glm-global-5.4');
   });
 });
 
@@ -566,7 +566,7 @@ describe('Qwen3.8 Flash: multimodal flash tier on pay-go and Token Plan', () => 
     expect(model.api_key_env).toBe('QWEN_API_KEY');
     expect(manager.resolveModelName('qwen-flash')).toBe('qwen3.8-flash');
     expect(manager.resolveModelName('qwen3.8-flash')).toBe('qwen3.8-flash');
-    expect(manager.resolveModelName('qwen')).toBe('qwen3.8-max');
+    expect(manager.resolveModelName('qwen')).toBe('qwen4-max');
   });
 
   it('adds qwen3.8-flash to the Token Plan provider without moving the default', () => {
@@ -581,7 +581,7 @@ describe('Qwen3.8 Flash: multimodal flash tier on pay-go and Token Plan', () => 
     expect(model.api_key_env).toBe('QWEN_PLAN_API_KEY');
     expect(manager.resolveModelName('qwen-plan-flash')).toBe('qwen-plan-3.8-flash');
     expect(manager.resolveModelName('qwen-plan-3.8-flash')).toBe('qwen-plan-3.8-flash');
-    expect(manager.resolveModelName('qwen-plan')).toBe('qwen-plan-3.8-max');
+    expect(manager.resolveModelName('qwen-plan')).toBe('qwen-plan-4-max');
   });
 
   it('does not expose qwen3.8-flash-next (open weights only, no hosted Anthropic endpoint)', () => {
@@ -651,6 +651,73 @@ describe('LongCat-2.5: Meituan LongCat API platform', () => {
     expect(model.auth_type).toBe('bearer');
     expect(manager.resolveModelName('longcat')).toBe('longcat-2.5');
     expect(manager.resolveModelName('meituan')).toBe('longcat-2.5');
+  });
+});
+
+describe('Qwen4-Max: new flagship default on pay-go and Token Plan', () => {
+  const manager = new ConfigManager(null);
+  const config = manager.getConfig();
+
+  it('routes qwen4-max to the pay-as-you-go endpoint as the qwen default', () => {
+    // help.aliyun.com/zh/model-studio/claude-code: 1M context; 131,072 max
+    // output without thinking, 262,144 thinking + answer combined.
+    const model = config.models['qwen4-max'];
+    expect(model).toBeDefined();
+    expect(model.model_id).toBe('qwen4-max');
+    expect(model.max_tokens).toBe(262144);
+    expect(model.context_window).toBe(1000000);
+    expect(model.base_url).toBe('https://dashscope.aliyuncs.com/apps/anthropic');
+    expect(model.api_key_env).toBe('QWEN_API_KEY');
+    expect(manager.resolveModelName('qwen')).toBe('qwen4-max');
+    expect(manager.resolveModelName('qwen4')).toBe('qwen4-max');
+    expect(manager.resolveModelName('tongyi')).toBe('qwen4-max');
+    // the legacy qwen-max pin stays on 3.7
+    expect(manager.resolveModelName('qwen-max')).toBe('qwen3.7-max');
+  });
+
+  it('adds qwen4-max to the Token Plan provider as its default', () => {
+    const model = config.models['qwen-plan-4-max'];
+    expect(model).toBeDefined();
+    expect(model.model_id).toBe('qwen4-max');
+    expect(model.base_url).toBe(
+      'https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic'
+    );
+    expect(model.api_key_env).toBe('QWEN_PLAN_API_KEY');
+    expect(manager.resolveModelName('qwen-plan')).toBe('qwen-plan-4-max');
+    expect(manager.resolveModelName('qwen-plan-max')).toBe('qwen-plan-4-max');
+    expect(manager.resolveModelName('qwen-plan-4')).toBe('qwen-plan-4-max');
+  });
+});
+
+describe('GLM-5.4: new flagship default on both plan endpoints', () => {
+  const manager = new ConfigManager(null);
+  const config = manager.getConfig();
+
+  it('adds glm-5.4 as the Coding Plan default', () => {
+    // Upstream enforces max_tokens in [1, 131072] (error 1210, probed
+    // 2026-11-29); 1M context per the GLM-5.4 launch notes.
+    const model = config.models['glm-plan-5.4'];
+    expect(model).toBeDefined();
+    expect(model.model_id).toBe('glm-5.4');
+    expect(model.max_tokens).toBe(131072);
+    expect(model.context_window).toBe(1000000);
+    expect(model.base_url).toBe('https://open.bigmodel.cn/api/anthropic');
+    expect(model.api_key_env).toBe('GLM_PLAN_API_KEY');
+    for (const alias of ['glm', 'glm-5.4', 'zhipu', 'chatglm', 'glm-plan']) {
+      expect(manager.resolveModelName(alias)).toBe('glm-plan-5.4');
+    }
+    expect(manager.resolveModelName('glm-5.3')).toBe('glm-plan-5.3');
+  });
+
+  it('adds glm-5.4 as the Z.ai global default', () => {
+    const model = config.models['glm-global-5.4'];
+    expect(model).toBeDefined();
+    expect(model.model_id).toBe('glm-5.4');
+    expect(model.base_url).toBe('https://api.z.ai/api/anthropic');
+    expect(model.api_key_env).toBe('GLM_GLOBAL_API_KEY');
+    for (const alias of ['glm-global', 'zai', 'z-ai']) {
+      expect(manager.resolveModelName(alias)).toBe('glm-global-5.4');
+    }
   });
 });
 
