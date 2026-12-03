@@ -137,7 +137,7 @@ describe('resolveListedDefaultName (review round-1 fix)', () => {
   });
 
   // Round-2 finding: model_id is NOT unique across providers (step and
-  // step-plan both route to 'step-5-preview'); identity matching must win.
+  // step-plan both route to 'step-5'); identity matching must win.
   it('never crosses providers on a shared model_id (round-2 fix)', () => {
     const paygVariant = { model_id: 'shared-model' };
     const planVariant = { model_id: 'shared-model' };

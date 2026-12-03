@@ -79,7 +79,7 @@ export function renderModelsTable(
  * The shorthand entry and its default variant share one ModelConfig object
  * (normalizeConfig assigns the same reference), so identity comparison is
  * exact; model_id strings are only a fallback because they are NOT unique
- * across providers (step and step-plan both route to 'step-5-preview').
+ * across providers (step and step-plan both route to 'step-5').
  */
 export function resolveListedDefaultName(
   listed: Record<string, ModelListEntry>,

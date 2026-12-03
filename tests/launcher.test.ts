@@ -91,7 +91,7 @@ describe('checkGatewayModel', () => {
   });
 
   it('rejects a model the gateway does not know at all', () => {
-    const health = { models: { 'kimi-k2.6': 'available' } };
+    const health = { models: { 'kimi-k3.1-pro': 'available' } };
     expect(checkGatewayModel(health, 'deepseek-v4-pro')).toEqual({
       ok: false,
       reason: 'unknown_model',
@@ -109,7 +109,7 @@ describe('availableModels', () => {
   it('lists only models the gateway holds a key for', () => {
     const health = {
       models: {
-        'kimi-k2.6': 'no_api_key',
+        'kimi-k3.1-pro': 'no_api_key',
         'deepseek-v4-pro': 'available',
         'kimi-cn-k3': 'available',
       },
@@ -118,7 +118,7 @@ describe('availableModels', () => {
   });
 
   it('returns empty when the gateway has no keys or no models map', () => {
-    expect(availableModels({ models: { 'kimi-k2.6': 'no_api_key' } })).toEqual([]);
+    expect(availableModels({ models: { 'kimi-k3.1-pro': 'no_api_key' } })).toEqual([]);
     expect(availableModels({ version: '1.7.1' })).toEqual([]);
   });
 });

@@ -33,21 +33,21 @@ describe('ConfigManager: provider -> model expansion', () => {
   const config = manager.getConfig();
 
   it('expands provider variants into <provider>-<variant> model keys', () => {
-    expect(config.models['kimi-k2.6']).toBeDefined();
-    expect(config.models['kimi-k2.6'].model_id).toBe('kimi-k2.6');
+    expect(config.models['kimi-k3.1-pro']).toBeDefined();
+    expect(config.models['kimi-k3.1-pro'].model_id).toBe('kimi-k3.1-pro');
     expect(config.models['seed-2.1-pro']).toBeDefined();
     expect(config.models['seed-2.1-pro'].model_id).toBe('doubao-seed-2-1-pro-260628');
   });
 
   it('respects explicit model_key overrides', () => {
-    // qwen 3.7-max declares model_key: qwen3.7-max instead of qwen-3.7-max
-    expect(config.models['qwen3.7-max']).toBeDefined();
-    expect(config.models['qwen-3.7-max']).toBeUndefined();
+    // qwen 3.8-max declares model_key: qwen3.8-max instead of qwen-3.8-max
+    expect(config.models['qwen3.8-max']).toBeDefined();
+    expect(config.models['qwen-3.8-max']).toBeUndefined();
   });
 
   it('creates a provider-key entry pointing at the default variant', () => {
     expect(config.models['kimi']).toBeDefined();
-    expect(config.models['kimi'].model_id).toBe(config.models['kimi-k2.6'].model_id);
+    expect(config.models['kimi'].model_id).toBe(config.models['kimi-k3.1-pro'].model_id);
     expect(config.models['seed'].model_id).toBe('doubao-seed-2-1-pro-260628');
   });
 
@@ -65,7 +65,7 @@ describe('ConfigManager: alias resolution', () => {
   it('resolves aliases to model keys', () => {
     expect(manager.resolveModelName('seed')).toBe('seed-2.1-pro');
     expect(manager.resolveModelName('doubao')).toBe('seed-2.1-pro');
-    expect(manager.resolveModelName('kimi-code')).toBe('kimi-k2.7-code');
+    expect(manager.resolveModelName('kimi')).toBe('kimi-k3.1-pro');
   });
 
   it('passes through unknown names unchanged', () => {
@@ -102,12 +102,12 @@ describe('Kimi K3: international variant and CN-platform provider', () => {
     expect(model.api_key_env).toBe('KIMI_CN_API_KEY');
     expect(model.max_tokens).toBe(1048576);
     expect(model.context_window).toBe(1048576);
-    expect(manager.resolveModelName('kimi-cn')).toBe('kimi-cn-k3');
+    expect(manager.resolveModelName('kimi-cn')).toBe('kimi-cn-k3.1-pro');
     expect(manager.resolveModelName('k3-cn')).toBe('kimi-cn-k3');
   });
 
-  it('mirrors the K2 series on the CN provider', () => {
-    for (const key of ['kimi-cn-k2.6', 'kimi-cn-k2.7-code', 'kimi-cn-k2.7-code-highspeed']) {
+  it('mirrors K3.1 Pro and K3 on the CN provider', () => {
+    for (const key of ['kimi-cn-k3.1-pro', 'kimi-cn-k3']) {
       expect(config.models[key], key).toBeDefined();
       expect(config.models[key].api_key_env, key).toBe('KIMI_CN_API_KEY');
       expect(config.models[key].base_url, key).toBe('https://api.moonshot.cn/anthropic');
@@ -134,24 +134,65 @@ describe('Kimi Code: coding-plan subscription provider', () => {
     // k3-1m and k3 hit the same upstream model, differing only by context window
     expect(config.models['kimi-plan-k3'].model_id).toBe('k3');
     expect(config.models['kimi-plan-k3'].context_window).toBe(262144);
-    expect(manager.resolveModelName('kimi-plan')).toBe('kimi-plan-k3-1m');
+    expect(manager.resolveModelName('kimi-plan-k3-1m')).toBe('kimi-plan-k3-1m');
   });
 
   it('carries the tier-gated variants with the plan model ids', () => {
     expect(config.models['kimi-plan-k3'].model_id).toBe('k3');
     expect(config.models['kimi-plan-k3'].context_window).toBe(262144);
-    expect(config.models['kimi-plan-for-coding'].model_id).toBe('kimi-for-coding');
-    expect(config.models['kimi-plan-for-coding-highspeed'].model_id).toBe(
-      'kimi-for-coding-highspeed'
-    );
-    expect(manager.resolveModelName('kimi-for-coding')).toBe('kimi-plan-for-coding');
+    expect(config.models['kimi-plan-for-coding']).toBeUndefined();
+    expect(config.models['kimi-plan-for-coding-highspeed']).toBeUndefined();
+  });
+});
+
+describe('Kimi K3.1 Pro: new flagship default on every Kimi provider', () => {
+  const manager = new ConfigManager(null);
+  const config = manager.getConfig();
+
+  it('routes kimi-k3.1-pro on the international and CN open platforms', () => {
+    // /v1/models on the open platform: id kimi-k3.1-pro, context_length
+    // 1,048,576; Bailian's model page allows max_tokens up to 1,048,576.
+    for (const [key, base, env] of [
+      ['kimi-k3.1-pro', 'https://api.moonshot.ai/anthropic', 'KIMI_API_KEY'],
+      ['kimi-cn-k3.1-pro', 'https://api.moonshot.cn/anthropic', 'KIMI_CN_API_KEY'],
+    ]) {
+      const model = config.models[key];
+      expect(model, key).toBeDefined();
+      expect(model.model_id, key).toBe('kimi-k3.1-pro');
+      expect(model.base_url, key).toBe(base);
+      expect(model.api_key_env, key).toBe(env);
+      expect(model.max_tokens, key).toBe(1048576);
+      expect(model.context_window, key).toBe(1048576);
+    }
+    for (const alias of ['kimi', 'moonshot', 'k3.1', 'k3.1-pro', 'kimi-k3.1']) {
+      expect(manager.resolveModelName(alias), alias).toBe('kimi-k3.1-pro');
+    }
+    expect(manager.resolveModelName('k3.1-cn')).toBe('kimi-cn-k3.1-pro');
   });
 
-  it('keeps the legacy kimi-code aliases on the international K2.7 models', () => {
-    // 'kimi-code' has meant the international K2.7 Code since v1.7.1 -
-    // the subscription provider must not silently repurpose it.
-    expect(manager.resolveModelName('kimi-code')).toBe('kimi-k2.7-code');
-    expect(manager.resolveModelName('kimi-code-highspeed')).toBe('kimi-k2.7-code-highspeed');
+  it('uses the plain k3.1-pro id on the Kimi Code plan', () => {
+    const model = config.models['kimi-plan-k3.1-pro'];
+    expect(model).toBeDefined();
+    expect(model.model_id).toBe('k3.1-pro');
+    expect(model.base_url).toBe('https://api.kimi.com/coding');
+    expect(model.api_key_env).toBe('KIMI_CODE_API_KEY');
+    expect(model.context_window).toBe(1048576);
+    expect(manager.resolveModelName('kimi-plan')).toBe('kimi-plan-k3.1-pro');
+  });
+
+  it('drops the K2.6 / K2.7 Code line and its aliases everywhere', () => {
+    for (const key of [
+      'kimi-k2.6', 'kimi-k2.7-code', 'kimi-k2.7-code-highspeed',
+      'kimi-cn-k2.6', 'kimi-cn-k2.7-code', 'kimi-cn-k2.7-code-highspeed',
+    ]) {
+      expect(config.models[key], key).toBeUndefined();
+    }
+    for (const alias of [
+      'kimi-k2', 'kimi-k2.6', 'kimi-code', 'kimi-code-highspeed', 'kimi-highspeed',
+      'k2.7-code', 'k2.7-highspeed', 'kimi-for-coding', 'kimi-plan-highspeed',
+    ]) {
+      expect(DEFAULT_CONFIG.aliases[alias], alias).toBeUndefined();
+    }
   });
 });
 
@@ -172,10 +213,10 @@ describe('Qwen 3.8 GA: pay-go restored as default, Token Plan on the GA id', () 
     expect(manager.resolveModelName('tongyi')).toBe('qwen4-max');
     expect(manager.resolveModelName('qwen3.8')).toBe('qwen3.8-max');
     expect(manager.resolveModelName('qwen3.8-max')).toBe('qwen3.8-max');
-    // 3.7 stays available under its versioned aliases
-    expect(config.models['qwen3.7-max'].model_id).toBe('qwen3.7-max');
-    expect(manager.resolveModelName('qwen-max')).toBe('qwen3.7-max');
-    expect(manager.resolveModelName('qwen3.7')).toBe('qwen3.7-max');
+    // Qwen3.7 Max is gone; the legacy qwen-max pin moves to the flagship
+    expect(config.models['qwen3.7-max']).toBeUndefined();
+    expect(manager.resolveModelName('qwen-max')).toBe('qwen4-max');
+    expect(DEFAULT_CONFIG.aliases['qwen3.7']).toBeUndefined();
   });
 
   it('removes the qwen3.5 models and their alias', () => {
@@ -199,8 +240,8 @@ describe('Qwen 3.8 GA: pay-go restored as default, Token Plan on the GA id', () 
     expect(model.api_key_env).toBe('QWEN_PLAN_API_KEY');
     expect(model.auth_type).toBe('api_key');
     expect(manager.resolveModelName('qwen-plan-3.8')).toBe('qwen-plan-3.8-max');
-    expect(config.models['qwen-plan-3.7-max'].model_id).toBe('qwen3.7-max');
-    expect(config.models['qwen-plan-3.7-max'].api_key_env).toBe('QWEN_PLAN_API_KEY');
+    expect(config.models['qwen-plan-3.7-max']).toBeUndefined();
+    expect(DEFAULT_CONFIG.aliases['qwen-plan-3.7']).toBeUndefined();
   });
 });
 
@@ -215,9 +256,9 @@ describe('GLM: Coding-Plan-only provider (no domestic pay-go Anthropic channel)'
     // no pay-as-you-go Anthropic endpoint (only OpenAI /api/paas/v4), so the
     // provider carries the -plan name and its own key env, like
     // kimi-plan/qwen-plan.
-    const model = config.models['glm-plan-5.2'];
+    const model = config.models['glm-plan-5.3'];
     expect(model).toBeDefined();
-    expect(model.model_id).toBe('glm-5.2');
+    expect(model.model_id).toBe('glm-5.3');
     expect(model.base_url).toBe('https://open.bigmodel.cn/api/anthropic');
     expect(model.api_key_env).toBe('GLM_PLAN_API_KEY');
     expect(model.auth_type).toBe('api_key');
@@ -230,7 +271,7 @@ describe('GLM: Coding-Plan-only provider (no domestic pay-go Anthropic channel)'
     expect(manager.resolveModelName('glm')).toBe('glm-plan-5.4');
     expect(manager.resolveModelName('zhipu')).toBe('glm-plan-5.4');
     expect(manager.resolveModelName('chatglm')).toBe('glm-plan-5.4');
-    expect(manager.resolveModelName('glm-5.2')).toBe('glm-plan-5.2');
+    expect(manager.resolveModelName('glm-5.3')).toBe('glm-plan-5.3');
   });
 
   it('removes GLM-5.1 everywhere (vendor retired it; 5.2 is the only GLM)', () => {
@@ -244,9 +285,12 @@ describe('GLM: Coding-Plan-only provider (no domestic pay-go Anthropic channel)'
     expect(config.models[manager.resolveModelName('glm-5')]).toBeUndefined();
   });
 
-  it('keeps the Z.ai global 5.2 model', () => {
-    expect(config.models['glm-global-5.2'].api_key_env).toBe('GLM_GLOBAL_API_KEY');
-    expect(config.models['glm-global-5.2'].model_id).toBe('glm-5.2');
+  it('drops GLM-5.2 on both plan endpoints', () => {
+    expect(config.models['glm-plan-5.2']).toBeUndefined();
+    expect(config.models['glm-global-5.2']).toBeUndefined();
+    for (const alias of ['glm-5.2', 'glm-plan-5.2', 'glm-global-5.2']) {
+      expect(DEFAULT_CONFIG.aliases[alias], alias).toBeUndefined();
+    }
   });
 });
 
@@ -283,41 +327,49 @@ describe('GLM-5.3: new flagship default on both plan endpoints', () => {
   });
 });
 
-describe('Step 5 Preview: StepFun flagship default on both Step endpoints', () => {
+describe('Step 5 GA: StepFun flagship default on both Step endpoints', () => {
   const manager = new ConfigManager(null);
   const config = manager.getConfig();
 
-  it('adds step-5-preview as the default pay-as-you-go variant', () => {
-    // StepFun shipped Step 5 Preview on 2026-09-18 (600B-A27B, 1M context,
-    // text + image in / text out). Live probe on api.stepfun.com:
-    // /v1/messages with model step-5-preview answers 200 and echoes the id.
-    const model = config.models['step-5-preview'];
+  it('routes step-5 as the default pay-as-you-go variant', () => {
+    // platform.stepfun.com/docs/zh/guides/models/step-5: id step-5, 1M
+    // context, 64K max output (/v1/models: max_output_tokens 64000).
+    // Verified live: /v1/messages with model step-5 answers 200.
+    const model = config.models['step-5'];
     expect(model).toBeDefined();
-    expect(model.model_id).toBe('step-5-preview');
+    expect(model.model_id).toBe('step-5');
+    expect(model.max_tokens).toBe(64000);
     expect(model.context_window).toBe(1048576);
     expect(model.base_url).toBe('https://api.stepfun.com');
     expect(model.api_key_env).toBe('STEP_API_KEY');
-    expect(manager.resolveModelName('step')).toBe('step-5-preview');
-    expect(manager.resolveModelName('stepfun')).toBe('step-5-preview');
-    expect(manager.resolveModelName('step-5')).toBe('step-5-preview');
+    for (const alias of ['step', 'stepfun', 'step5', 'step-5']) {
+      expect(manager.resolveModelName(alias), alias).toBe('step-5');
+    }
   });
 
-  it('adds step-5-preview on the Step Plan subscription endpoint', () => {
-    // The Step Plan console lists step-5-preview alongside step-3.7-flash;
-    // /step_plan/v1/messages answers 200 for it (and 404 for the retired
-    // preview codename).
-    const model = config.models['step-plan-5-preview'];
+  it('routes step-5 on the Step Plan subscription endpoint', () => {
+    // The Step Plan overview lists Step 5 as its latest flagship.
+    const model = config.models['step-plan-5'];
     expect(model).toBeDefined();
-    expect(model.model_id).toBe('step-5-preview');
-    expect(model.context_window).toBe(1048576);
+    expect(model.model_id).toBe('step-5');
+    expect(model.max_tokens).toBe(64000);
     expect(model.base_url).toBe('https://api.stepfun.com/step_plan');
     expect(model.api_key_env).toBe('STEP_PLAN_API_KEY');
-    expect(manager.resolveModelName('step-plan')).toBe('step-plan-5-preview');
-    expect(manager.resolveModelName('stepplan')).toBe('step-plan-5-preview');
+    for (const alias of ['step-plan', 'stepplan', 'step-plan-5']) {
+      expect(manager.resolveModelName(alias), alias).toBe('step-plan-5');
+    }
+  });
+
+  it('drops Step 5 Preview on both endpoints', () => {
+    expect(config.models['step-5-preview']).toBeUndefined();
+    expect(config.models['step-plan-5-preview']).toBeUndefined();
+    for (const alias of ['step-5-preview', 'step-plan-5-preview']) {
+      expect(DEFAULT_CONFIG.aliases[alias], alias).toBeUndefined();
+    }
   });
 
   it('retires the Step 3.7 Flash model keys on both endpoints', () => {
-    // Step 5 Preview is the only StepFun model ccmr ships; the Flash keys
+    // Step 5 is the only StepFun model ccmr ships; the Flash keys
     // and their aliases go with it, so `ccmr models` stops listing a model
     // the router no longer intends to route.
     expect(config.models['step-3.7-flash']).toBeUndefined();
@@ -327,7 +379,7 @@ describe('Step 5 Preview: StepFun flagship default on both Step endpoints', () =
     }
   });
 
-  it('does not alias the retired Flash names onto Step 5 Preview', () => {
+  it('does not alias the retired Flash names onto Step 5', () => {
     // A compat alias here would be a silent 5x price change per token
     // (pay-as-you-go Flash $0.2/$1.15 vs Step 5 Preview $1.00/$2.70), and
     // pre-1.21 user configs still carry `step -> step-3.7-flash`, so a
@@ -366,11 +418,9 @@ aliases:
   });
 
   it('advertises the 1M window to Claude Code', () => {
-    expect(withContextSuffix('step-5-preview', config.models['step-5-preview'].context_window)).toBe(
-      'step-5-preview[1m]'
-    );
-    expect(manager.resolveModelName('step-5-preview[1m]')).toBe('step-5-preview');
-    expect(manager.resolveModelName('step[1m]')).toBe('step-5-preview');
+    expect(withContextSuffix('step-5', config.models['step-5'].context_window)).toBe('step-5[1m]');
+    expect(manager.resolveModelName('step-5[1m]')).toBe('step-5');
+    expect(manager.resolveModelName('step[1m]')).toBe('step-5');
   });
 });
 
@@ -671,8 +721,8 @@ describe('Qwen4-Max: new flagship default on pay-go and Token Plan', () => {
     expect(manager.resolveModelName('qwen')).toBe('qwen4-max');
     expect(manager.resolveModelName('qwen4')).toBe('qwen4-max');
     expect(manager.resolveModelName('tongyi')).toBe('qwen4-max');
-    // the legacy qwen-max pin stays on 3.7
-    expect(manager.resolveModelName('qwen-max')).toBe('qwen3.7-max');
+    // qwen-max follows the flagship now that Qwen3.7 Max is gone
+    expect(manager.resolveModelName('qwen-max')).toBe('qwen4-max');
   });
 
   it('adds qwen4-max to the Token Plan provider as its default', () => {
@@ -752,7 +802,7 @@ providers:
     expect(config.default_model).toBe('my-model-v1');
     expect(config.models['my-model-v1'].model_id).toBe('my-model-001');
     // Defaults are preserved alongside user additions
-    expect(config.models['kimi-k2.6']).toBeDefined();
+    expect(config.models['kimi-k3.1-pro']).toBeDefined();
   });
 
   it('user file can override a single variant field without losing siblings', () => {
@@ -763,16 +813,16 @@ providers:
     base_url: https://api.moonshot.ai/anthropic
     api_key_env: KIMI_API_KEY
     variants:
-      k2.6:
-        display_name: "Kimi K2.6 (patched)"
-        model_id: kimi-k2.6-patched
+      k3.1-pro:
+        display_name: "Kimi K3.1 Pro (patched)"
+        model_id: kimi-k3.1-pro-patched
 `);
     const manager = new ConfigManager(file);
     const config = manager.getConfig();
 
-    expect(config.models['kimi-k2.6'].model_id).toBe('kimi-k2.6-patched');
+    expect(config.models['kimi-k3.1-pro'].model_id).toBe('kimi-k3.1-pro-patched');
     // Sibling variants from defaults survive the merge
-    expect(config.models['kimi-k2.7-code']).toBeDefined();
+    expect(config.models['kimi-k3']).toBeDefined();
   });
 
   it('rejects invalid gateway values before the server starts', () => {
@@ -782,7 +832,7 @@ providers:
 
   it('supports chained aliases and rejects alias cycles', () => {
     const chained = writeTempConfig('aliases:\n  fast: kimi\n');
-    expect(new ConfigManager(chained).resolveModelName('fast')).toBe('kimi-k2.6');
+    expect(new ConfigManager(chained).resolveModelName('fast')).toBe('kimi-k3.1-pro');
 
     const cyclic = writeTempConfig('aliases:\n  cycle-a: cycle-b\n  cycle-b: cycle-a\n');
     expect(() => new ConfigManager(cyclic)).toThrow('Alias cycle');
@@ -797,15 +847,15 @@ describe('ConfigManager: API key discovery', () => {
   it('marks models available when their env var is set', () => {
     process.env.KIMI_API_KEY = 'test-key-123';
     const manager = new ConfigManager(null);
-    expect(manager.getApiKey('kimi-k2.6')).toBe('test-key-123');
-    expect(manager.getApiKey('kimi-code')).toBe('test-key-123'); // via alias
+    expect(manager.getApiKey('kimi-k3.1-pro')).toBe('test-key-123');
+    expect(manager.getApiKey('moonshot')).toBe('test-key-123'); // via alias
   });
 
   it('returns undefined when the env var is missing', () => {
     // An explicit empty parent value must win over any project .env value.
     process.env.KIMI_API_KEY = '';
     const manager = new ConfigManager(null);
-    expect(manager.getApiKey('kimi-k2.6')).toBeUndefined();
+    expect(manager.getApiKey('kimi-k3.1-pro')).toBeUndefined();
   });
 });
 

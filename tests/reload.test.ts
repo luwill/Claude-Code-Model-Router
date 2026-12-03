@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 const CONFIG_V1 = `
-default_model: kimi-k2.6
+default_model: kimi-k3.1-pro
 `;
 
 const CONFIG_V2 = `
@@ -54,7 +54,7 @@ describe('ConfigManager.reload', () => {
     fs.writeFileSync(file, CONFIG_V1);
 
     const manager = new ConfigManager(file);
-    expect(manager.getConfig().default_model).toBe('kimi-k2.6');
+    expect(manager.getConfig().default_model).toBe('kimi-k3.1-pro');
     expect(manager.getConfigFilePath()).toBe(file);
 
     fs.writeFileSync(file, CONFIG_V2);
@@ -142,7 +142,7 @@ describe('global config discovery (CCMR_HOME)', () => {
     fs.writeFileSync(file, CONFIG_V1);
 
     const manager = new ConfigManager(file);
-    expect(manager.getConfig().default_model).toBe('kimi-k2.6');
+    expect(manager.getConfig().default_model).toBe('kimi-k3.1-pro');
   });
 });
 
@@ -186,7 +186,7 @@ describe('server reads config per request (hot-reload visibility)', () => {
     const before = (await (await fetch(`http://127.0.0.1:${port}/health`)).json()) as {
       default_model: string;
     };
-    expect(before.default_model).toBe('kimi-k2.6');
+    expect(before.default_model).toBe('kimi-k3.1-pro');
 
     fs.writeFileSync(file, CONFIG_V2);
     manager.reload();

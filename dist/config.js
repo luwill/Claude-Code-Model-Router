@@ -63,31 +63,23 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'bearer',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: 'k2.6',
+            default_variant: 'k3.1-pro',
             variants: {
+                // Kimi K3.1 Pro (2026-10-23): id and 1,048,576 context from the open
+                // platform's /v1/models; max output may use the whole window (Bailian
+                // model page: max_tokens up to 1,048,576, default 131,072). Reasoning
+                // is always on (low/high/max).
+                'k3.1-pro': {
+                    display_name: 'Kimi K3.1 Pro',
+                    model_id: 'kimi-k3.1-pro',
+                    max_tokens: 1048576,
+                    context_window: 1048576,
+                },
                 k3: {
                     display_name: 'Kimi K3',
                     model_id: 'kimi-k3',
                     max_tokens: 1048576,
                     context_window: 1048576,
-                },
-                'k2.6': {
-                    display_name: 'Kimi K2.6',
-                    model_id: 'kimi-k2.6',
-                    max_tokens: 32768,
-                    context_window: 262144,
-                },
-                'k2.7-code': {
-                    display_name: 'Kimi K2.7 Code',
-                    model_id: 'kimi-k2.7-code',
-                    max_tokens: 32768,
-                    context_window: 262144,
-                },
-                'k2.7-code-highspeed': {
-                    display_name: 'Kimi K2.7 Code HighSpeed',
-                    model_id: 'kimi-k2.7-code-highspeed',
-                    max_tokens: 32768,
-                    context_window: 262144,
                 },
             },
         },
@@ -101,31 +93,20 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'bearer',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: 'k3',
+            default_variant: 'k3.1-pro',
             variants: {
+                // Verified live: kimi-k3.1-pro listed by /v1/models and answers 200.
+                'k3.1-pro': {
+                    display_name: 'Kimi K3.1 Pro (CN)',
+                    model_id: 'kimi-k3.1-pro',
+                    max_tokens: 1048576,
+                    context_window: 1048576,
+                },
                 k3: {
                     display_name: 'Kimi K3 (CN)',
                     model_id: 'kimi-k3',
                     max_tokens: 1048576,
                     context_window: 1048576,
-                },
-                'k2.6': {
-                    display_name: 'Kimi K2.6 (CN)',
-                    model_id: 'kimi-k2.6',
-                    max_tokens: 32768,
-                    context_window: 262144,
-                },
-                'k2.7-code': {
-                    display_name: 'Kimi K2.7 Code (CN)',
-                    model_id: 'kimi-k2.7-code',
-                    max_tokens: 32768,
-                    context_window: 262144,
-                },
-                'k2.7-code-highspeed': {
-                    display_name: 'Kimi K2.7 Code HighSpeed (CN)',
-                    model_id: 'kimi-k2.7-code-highspeed',
-                    max_tokens: 32768,
-                    context_window: 262144,
                 },
             },
         },
@@ -141,8 +122,16 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'api_key',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: 'k3-1m',
+            default_variant: 'k3.1-pro',
             variants: {
+                // Upstream id is plain 'k3.1-pro' (Kimi Code /v1/models: "K3.1 Pro",
+                // 1,048,576 context). The 2x-cost k3.1-pro-highspeed is not routed.
+                'k3.1-pro': {
+                    display_name: 'Kimi K3.1 Pro (Coding Plan)',
+                    model_id: 'k3.1-pro',
+                    max_tokens: 1048576,
+                    context_window: 1048576,
+                },
                 'k3-1m': {
                     display_name: 'Kimi K3 1M (Coding Plan)',
                     // Upstream Model ID is plain 'k3'. The 'k3[1m]' string is a
@@ -158,18 +147,6 @@ exports.DEFAULT_CONFIG = {
                     display_name: 'Kimi K3 256K (Coding Plan)',
                     model_id: 'k3',
                     max_tokens: 131072,
-                    context_window: 262144,
-                },
-                'for-coding': {
-                    display_name: 'Kimi K2.7 Code (Coding Plan)',
-                    model_id: 'kimi-for-coding',
-                    max_tokens: 32768,
-                    context_window: 262144,
-                },
-                'for-coding-highspeed': {
-                    display_name: 'Kimi K2.7 Code HighSpeed (Coding Plan)',
-                    model_id: 'kimi-for-coding-highspeed',
-                    max_tokens: 32768,
                     context_window: 262144,
                 },
             },
@@ -260,13 +237,6 @@ exports.DEFAULT_CONFIG = {
                     max_tokens: 65536,
                     context_window: 1000000,
                 },
-                '3.7-max': {
-                    model_key: 'qwen3.7-max',
-                    display_name: 'Qwen3.7 Max',
-                    model_id: 'qwen3.7-max',
-                    max_tokens: 65536,
-                    context_window: 1000000,
-                },
                 // Qwen3.8 Flash: multimodal (image/video/text in) flash tier, 1M
                 // context, 131,072 max output (help.aliyun.com/zh/model-studio/
                 // qwen3-8-flash); listed in Bailian's Anthropic-compatible model
@@ -310,12 +280,6 @@ exports.DEFAULT_CONFIG = {
                     // GA id; the retired qwen3.8-max-preview id still answers upstream
                     // but is deprecated.
                     model_id: 'qwen3.8-max',
-                    max_tokens: 65536,
-                    context_window: 1000000,
-                },
-                '3.7-max': {
-                    display_name: 'Qwen3.7 Max (Token Plan)',
-                    model_id: 'qwen3.7-max',
                     max_tokens: 65536,
                     context_window: 1000000,
                 },
@@ -365,14 +329,8 @@ exports.DEFAULT_CONFIG = {
                     max_tokens: 131072,
                     context_window: 1000000,
                 },
-                // GLM-5.1 removed: Zhipu retired it (coding-plan calls auto-switch
-                // to GLM-5.2 upstream).
-                '5.2': {
-                    display_name: 'GLM-5.2 (Coding Plan)',
-                    model_id: 'glm-5.2',
-                    max_tokens: 131072,
-                    context_window: 1000000,
-                },
+                // GLM-5.1 (retired upstream) and GLM-5.2 (dropped in 1.27.0) are
+                // no longer routed.
                 // GLM-5.3-Flash: first native multimodal GLM-5 model (video/image/
                 // text/file in), 1M context, 128K max output, text params identical
                 // to GLM-5.3 (thinking cannot be disabled). Coding Plan carries it
@@ -411,12 +369,6 @@ exports.DEFAULT_CONFIG = {
                     max_tokens: 131072,
                     context_window: 1000000,
                 },
-                '5.2': {
-                    display_name: 'GLM-5.2 (Global)',
-                    model_id: 'glm-5.2',
-                    max_tokens: 131072,
-                    context_window: 1000000,
-                },
                 '5.3-flash': {
                     display_name: 'GLM-5.3-Flash (Global)',
                     model_id: 'glm-5.3-flash',
@@ -435,17 +387,17 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'bearer',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: '5-preview',
+            default_variant: '5',
             variants: {
-                '5-preview': {
-                    display_name: 'Step 5 Preview',
-                    model_id: 'step-5-preview',
-                    // 600B total / 27B active, text + image in, text out. Context
-                    // window probed live: 1,034,012 tokens accepted, ~1,059,900
-                    // rejected, so the ceiling is the 1M window the vendor states.
-                    // max_tokens is the value the Step family has always carried:
-                    // upstream accepts any value, so it cannot be probed.
-                    max_tokens: 393216,
+                // Step 5 GA (2026-12-01), replaces Step 5 Preview. Vendor model page
+                // (platform.stepfun.com/docs/zh/guides/models/step-5): id step-5,
+                // 1M context, 64K max output; /v1/models reports max_output_tokens
+                // 64000. Text/image/video in, reasoning effort low..max. The 1M
+                // window was probed live on the same family (1,034,012 accepted).
+                '5': {
+                    display_name: 'Step 5',
+                    model_id: 'step-5',
+                    max_tokens: 64000,
                     context_window: 1048576,
                 },
             },
@@ -460,12 +412,14 @@ exports.DEFAULT_CONFIG = {
             auth_type: 'bearer',
             supports_streaming: true,
             supports_tools: true,
-            default_variant: '5-preview',
+            default_variant: '5',
             variants: {
-                '5-preview': {
-                    display_name: 'Step 5 Preview (Step Plan)',
-                    model_id: 'step-5-preview',
-                    max_tokens: 393216,
+                // Step Plan overview lists Step 5. Unverified live: the test key has
+                // no active Step Plan subscription.
+                '5': {
+                    display_name: 'Step 5 (Step Plan)',
+                    model_id: 'step-5',
+                    max_tokens: 64000,
                     context_window: 1048576,
                 },
             },
@@ -666,33 +620,24 @@ exports.DEFAULT_CONFIG = {
         'deepseek-vision': 'deepseek-flash',
         'ds-vision': 'deepseek-flash',
         ds: 'deepseek-v4-pro',
-        kimi: 'kimi-k2.6',
-        'kimi-k2': 'kimi-k2.6',
-        'kimi-k2.6': 'kimi-k2.6',
-        moonshot: 'kimi-k2.6',
+        kimi: 'kimi-k3.1-pro',
+        moonshot: 'kimi-k3.1-pro',
+        'kimi-k3.1-pro': 'kimi-k3.1-pro',
+        'kimi-k3.1': 'kimi-k3.1-pro',
+        'k3.1-pro': 'kimi-k3.1-pro',
+        'k3.1': 'kimi-k3.1-pro',
         'kimi-k3': 'kimi-k3',
         k3: 'kimi-k3',
-        'kimi-k2.7-code': 'kimi-k2.7-code',
-        'kimi-code': 'kimi-k2.7-code',
-        'k2.7-code': 'kimi-k2.7-code',
-        'kimi-k2.7-code-highspeed': 'kimi-k2.7-code-highspeed',
-        'kimi-code-highspeed': 'kimi-k2.7-code-highspeed',
-        'kimi-highspeed': 'kimi-k2.7-code-highspeed',
-        'k2.7-highspeed': 'kimi-k2.7-code-highspeed',
-        'kimi-cn': 'kimi-cn-k3',
-        'moonshot-cn': 'kimi-cn-k3',
+        'kimi-cn': 'kimi-cn-k3.1-pro',
+        'moonshot-cn': 'kimi-cn-k3.1-pro',
+        'kimi-cn-k3.1-pro': 'kimi-cn-k3.1-pro',
+        'k3.1-cn': 'kimi-cn-k3.1-pro',
         'kimi-cn-k3': 'kimi-cn-k3',
         'k3-cn': 'kimi-cn-k3',
-        'kimi-cn-k2.6': 'kimi-cn-k2.6',
-        'kimi-cn-k2.7-code': 'kimi-cn-k2.7-code',
-        'kimi-cn-k2.7-code-highspeed': 'kimi-cn-k2.7-code-highspeed',
-        'kimi-plan': 'kimi-plan-k3-1m',
+        'kimi-plan': 'kimi-plan-k3.1-pro',
+        'kimi-plan-k3.1-pro': 'kimi-plan-k3.1-pro',
         'kimi-plan-k3-1m': 'kimi-plan-k3-1m',
         'kimi-plan-k3': 'kimi-plan-k3',
-        'kimi-for-coding': 'kimi-plan-for-coding',
-        'kimi-plan-for-coding': 'kimi-plan-for-coding',
-        'kimi-plan-for-coding-highspeed': 'kimi-plan-for-coding-highspeed',
-        'kimi-plan-highspeed': 'kimi-plan-for-coding-highspeed',
         minimax: 'minimax-m3',
         'minimax-cn': 'minimax-m3',
         'minimax-m3': 'minimax-m3',
@@ -715,17 +660,13 @@ exports.DEFAULT_CONFIG = {
         'qwen4-max': 'qwen4-max',
         'qwen3.8': 'qwen3.8-max',
         'qwen3.8-max': 'qwen3.8-max',
-        'qwen-max': 'qwen3.7-max',
-        'qwen3.7-max': 'qwen3.7-max',
-        'qwen3.7': 'qwen3.7-max',
+        'qwen-max': 'qwen4-max',
         'qwen-plan': 'qwen-plan-4-max',
         'qwen-plan-4': 'qwen-plan-4-max',
         'qwen-plan-4-max': 'qwen-plan-4-max',
         'qwen-plan-3.8': 'qwen-plan-3.8-max',
         'qwen-plan-3.8-max': 'qwen-plan-3.8-max',
         'qwen-plan-max': 'qwen-plan-4-max',
-        'qwen-plan-3.7': 'qwen-plan-3.7-max',
-        'qwen-plan-3.7-max': 'qwen-plan-3.7-max',
         'qwen-flash': 'qwen3.8-flash',
         'qwen3.8-flash': 'qwen3.8-flash',
         'qwen-plan-flash': 'qwen-plan-3.8-flash',
@@ -733,13 +674,11 @@ exports.DEFAULT_CONFIG = {
         glm: 'glm-plan-5.4',
         'glm-5.4': 'glm-plan-5.4',
         'glm-5.3': 'glm-plan-5.3',
-        'glm-5.2': 'glm-plan-5.2',
         zhipu: 'glm-plan-5.4',
         chatglm: 'glm-plan-5.4',
         'glm-plan': 'glm-plan-5.4',
         'glm-plan-5.4': 'glm-plan-5.4',
         'glm-plan-5.3': 'glm-plan-5.3',
-        'glm-plan-5.2': 'glm-plan-5.2',
         'glm-flash': 'glm-plan-5.3-flash',
         'glm-5.3-flash': 'glm-plan-5.3-flash',
         'glm-plan-flash': 'glm-plan-5.3-flash',
@@ -747,21 +686,18 @@ exports.DEFAULT_CONFIG = {
         'glm-global': 'glm-global-5.4',
         'glm-global-5.4': 'glm-global-5.4',
         'glm-global-5.3': 'glm-global-5.3',
-        'glm-global-5.2': 'glm-global-5.2',
         'glm-global-flash': 'glm-global-5.3-flash',
         'glm-global-5.3-flash': 'glm-global-5.3-flash',
         'zai-flash': 'glm-global-5.3-flash',
         zai: 'glm-global-5.4',
         'z-ai': 'glm-global-5.4',
-        step: 'step-5-preview',
-        'step-5': 'step-5-preview',
-        step5: 'step-5-preview',
-        'step-5-preview': 'step-5-preview',
-        stepfun: 'step-5-preview',
-        'step-plan': 'step-plan-5-preview',
-        'step-plan-5': 'step-plan-5-preview',
-        'step-plan-5-preview': 'step-plan-5-preview',
-        stepplan: 'step-plan-5-preview',
+        step: 'step-5',
+        'step-5': 'step-5',
+        step5: 'step-5',
+        stepfun: 'step-5',
+        'step-plan': 'step-plan-5',
+        'step-plan-5': 'step-plan-5',
+        stepplan: 'step-plan-5',
         mimo: 'mimo-v2.5-pro',
         'mimo-pro': 'mimo-v2.5-pro',
         'mimo-token': 'mimo-v2.5-pro',
@@ -1286,7 +1222,7 @@ function generateConfigFile() {
 #   variants:
 #     v4-pro:
 #       model_id: deepseek-v4-pro
-#       fallback: [kimi-k2.6, glm-5.2]
+#       fallback: [kimi-k3.1-pro, glm-5.3]
 
 default_model: deepseek-flash
 
@@ -1326,28 +1262,19 @@ providers:
     console_url: https://platform.kimi.ai/
     auth_header: Authorization
     auth_type: bearer
-    default_variant: k2.6
+    default_variant: k3.1-pro
     variants:
+      # Kimi K3.1 Pro：上下文 1,048,576（/v1/models），最大输出可用满整个窗口
+      k3.1-pro:
+        display_name: "Kimi K3.1 Pro"
+        model_id: kimi-k3.1-pro
+        max_tokens: 1048576
+        context_window: 1048576
       k3:
         display_name: "Kimi K3"
         model_id: kimi-k3
         max_tokens: 1048576
         context_window: 1048576
-      k2.6:
-        display_name: "Kimi K2.6"
-        model_id: kimi-k2.6
-        max_tokens: 32768
-        context_window: 262144
-      k2.7-code:
-        display_name: "Kimi K2.7 Code"
-        model_id: kimi-k2.7-code
-        max_tokens: 32768
-        context_window: 262144
-      k2.7-code-highspeed:
-        display_name: "Kimi K2.7 Code HighSpeed"
-        model_id: kimi-k2.7-code-highspeed
-        max_tokens: 32768
-        context_window: 262144
 
   kimi-cn:
     display_name: Kimi CN
@@ -1357,28 +1284,18 @@ providers:
     console_url: https://platform.kimi.com/
     auth_header: Authorization
     auth_type: bearer
-    default_variant: k3
+    default_variant: k3.1-pro
     variants:
+      k3.1-pro:
+        display_name: "Kimi K3.1 Pro (CN)"
+        model_id: kimi-k3.1-pro
+        max_tokens: 1048576
+        context_window: 1048576
       k3:
         display_name: "Kimi K3 (CN)"
         model_id: kimi-k3
         max_tokens: 1048576
         context_window: 1048576
-      k2.6:
-        display_name: "Kimi K2.6 (CN)"
-        model_id: kimi-k2.6
-        max_tokens: 32768
-        context_window: 262144
-      k2.7-code:
-        display_name: "Kimi K2.7 Code (CN)"
-        model_id: kimi-k2.7-code
-        max_tokens: 32768
-        context_window: 262144
-      k2.7-code-highspeed:
-        display_name: "Kimi K2.7 Code HighSpeed (CN)"
-        model_id: kimi-k2.7-code-highspeed
-        max_tokens: 32768
-        context_window: 262144
 
   # Kimi 会员 coding 订阅（kimi.com 会员控制台发 Key，与开放平台不互通；按档位限权）
   kimi-plan:
@@ -1389,8 +1306,14 @@ providers:
     console_url: https://www.kimi.com/code/console
     auth_header: x-api-key
     auth_type: api_key
-    default_variant: k3-1m
+    default_variant: k3.1-pro
     variants:
+      # 上游 Model ID 是纯 'k3.1-pro'；双倍计费的 k3.1-pro-highspeed 未接入
+      k3.1-pro:
+        display_name: "Kimi K3.1 Pro (Coding Plan)"
+        model_id: k3.1-pro
+        max_tokens: 1048576
+        context_window: 1048576
       k3-1m:
         display_name: "Kimi K3 1M (Coding Plan)"
         # 上游 Model ID 是纯 'k3'；'k3[1m]' 仅是 Claude Code 环境变量写法，API 会 401。
@@ -1402,16 +1325,6 @@ providers:
         display_name: "Kimi K3 256K (Coding Plan)"
         model_id: k3
         max_tokens: 131072
-        context_window: 262144
-      for-coding:
-        display_name: "Kimi K2.7 Code (Coding Plan)"
-        model_id: kimi-for-coding
-        max_tokens: 32768
-        context_window: 262144
-      for-coding-highspeed:
-        display_name: "Kimi K2.7 Code HighSpeed (Coding Plan)"
-        model_id: kimi-for-coding-highspeed
-        max_tokens: 32768
         context_window: 262144
 
   minimax:
@@ -1481,12 +1394,6 @@ providers:
         model_id: qwen3.8-max
         max_tokens: 65536
         context_window: 1000000
-      3.7-max:
-        model_key: qwen3.7-max
-        display_name: "Qwen3.7 Max"
-        model_id: qwen3.7-max
-        max_tokens: 65536
-        context_window: 1000000
       # Qwen3.8 Flash：多模态（图/视频/文本输入）flash 档，1M 上下文、最大输出 128K。
       # qwen3.8-flash-next 是其开源预览版权重，无任何托管 API，故不提供路由
       3.8-flash:
@@ -1518,11 +1425,6 @@ providers:
         display_name: "Qwen3.8 Max (Token Plan)"
         # GA id；旧 qwen3.8-max-preview 上游暂可用但已弃用
         model_id: qwen3.8-max
-        max_tokens: 65536
-        context_window: 1000000
-      3.7-max:
-        display_name: "Qwen3.7 Max (Token Plan)"
-        model_id: qwen3.7-max
         max_tokens: 65536
         context_window: 1000000
       # latest-model 文档称 Token Plan 积分覆盖 Qwen3.8-Flash（同一订阅接入点）；
@@ -1560,12 +1462,7 @@ providers:
         model_id: glm-5.3
         max_tokens: 131072
         context_window: 1000000
-      # GLM-5.1 removed: Zhipu retired it (coding-plan calls auto-switch to 5.2)
-      5.2:
-        display_name: "GLM-5.2 (Coding Plan)"
-        model_id: glm-5.2
-        max_tokens: 131072
-        context_window: 1000000
+      # GLM-5.1（上游已下线）与 GLM-5.2（1.27.0 移除）不再提供路由
       # GLM-5.3-Flash：GLM-5 系列首个原生多模态模型（视频/图片/文本/文件输入），
       # 1M 上下文、最大输出 128K，文本参数与 GLM-5.3 一致（同样不可关闭思考）；
       # Coding Plan 额度为 GLM-5.3 的 3 倍，同端点同 Key
@@ -1595,11 +1492,6 @@ providers:
         model_id: glm-5.3
         max_tokens: 131072
         context_window: 1000000
-      5.2:
-        display_name: "GLM-5.2 (Global)"
-        model_id: glm-5.2
-        max_tokens: 131072
-        context_window: 1000000
       5.3-flash:
         display_name: "GLM-5.3-Flash (Global)"
         model_id: glm-5.3-flash
@@ -1614,12 +1506,13 @@ providers:
     console_url: https://platform.stepfun.com/
     auth_header: Authorization
     auth_type: bearer
-    default_variant: 5-preview
+    default_variant: "5"
     variants:
-      5-preview:
-        display_name: "Step 5 Preview"
-        model_id: step-5-preview
-        max_tokens: 393216
+      # Step 5 正式版（替代 Step 5 Preview）：官方模型页 1M 上下文、最大输出 64K
+      "5":
+        display_name: "Step 5"
+        model_id: step-5
+        max_tokens: 64000
         context_window: 1048576
 
   step-plan:
@@ -1630,12 +1523,12 @@ providers:
     console_url: https://platform.stepfun.com/
     auth_header: Authorization
     auth_type: bearer
-    default_variant: 5-preview
+    default_variant: "5"
     variants:
-      5-preview:
-        display_name: "Step 5 Preview (Step Plan)"
-        model_id: step-5-preview
-        max_tokens: 393216
+      "5":
+        display_name: "Step 5 (Step Plan)"
+        model_id: step-5
+        max_tokens: 64000
         context_window: 1048576
 
   mimo:
@@ -1812,33 +1705,24 @@ aliases:
   deepseek-vision: deepseek-flash
   ds-vision: deepseek-flash
   ds: deepseek-v4-pro
-  kimi: kimi-k2.6
-  kimi-k2: kimi-k2.6
-  kimi-k2.6: kimi-k2.6
-  moonshot: kimi-k2.6
+  kimi: kimi-k3.1-pro
+  moonshot: kimi-k3.1-pro
+  kimi-k3.1-pro: kimi-k3.1-pro
+  kimi-k3.1: kimi-k3.1-pro
+  k3.1-pro: kimi-k3.1-pro
+  k3.1: kimi-k3.1-pro
   kimi-k3: kimi-k3
   k3: kimi-k3
-  kimi-k2.7-code: kimi-k2.7-code
-  kimi-code: kimi-k2.7-code
-  k2.7-code: kimi-k2.7-code
-  kimi-k2.7-code-highspeed: kimi-k2.7-code-highspeed
-  kimi-code-highspeed: kimi-k2.7-code-highspeed
-  kimi-highspeed: kimi-k2.7-code-highspeed
-  k2.7-highspeed: kimi-k2.7-code-highspeed
-  kimi-cn: kimi-cn-k3
-  moonshot-cn: kimi-cn-k3
+  kimi-cn: kimi-cn-k3.1-pro
+  moonshot-cn: kimi-cn-k3.1-pro
+  kimi-cn-k3.1-pro: kimi-cn-k3.1-pro
+  k3.1-cn: kimi-cn-k3.1-pro
   kimi-cn-k3: kimi-cn-k3
   k3-cn: kimi-cn-k3
-  kimi-cn-k2.6: kimi-cn-k2.6
-  kimi-cn-k2.7-code: kimi-cn-k2.7-code
-  kimi-cn-k2.7-code-highspeed: kimi-cn-k2.7-code-highspeed
-  kimi-plan: kimi-plan-k3-1m
+  kimi-plan: kimi-plan-k3.1-pro
+  kimi-plan-k3.1-pro: kimi-plan-k3.1-pro
   kimi-plan-k3-1m: kimi-plan-k3-1m
   kimi-plan-k3: kimi-plan-k3
-  kimi-for-coding: kimi-plan-for-coding
-  kimi-plan-for-coding: kimi-plan-for-coding
-  kimi-plan-for-coding-highspeed: kimi-plan-for-coding-highspeed
-  kimi-plan-highspeed: kimi-plan-for-coding-highspeed
   minimax: minimax-m3
   minimax-cn: minimax-m3
   minimax-m3: minimax-m3
@@ -1861,17 +1745,13 @@ aliases:
   qwen4-max: qwen4-max
   qwen3.8: qwen3.8-max
   qwen3.8-max: qwen3.8-max
-  qwen-max: qwen3.7-max
-  qwen3.7-max: qwen3.7-max
-  qwen3.7: qwen3.7-max
+  qwen-max: qwen4-max
   qwen-plan: qwen-plan-4-max
   qwen-plan-4: qwen-plan-4-max
   qwen-plan-4-max: qwen-plan-4-max
   qwen-plan-3.8: qwen-plan-3.8-max
   qwen-plan-3.8-max: qwen-plan-3.8-max
   qwen-plan-max: qwen-plan-4-max
-  qwen-plan-3.7: qwen-plan-3.7-max
-  qwen-plan-3.7-max: qwen-plan-3.7-max
   qwen-flash: qwen3.8-flash
   qwen3.8-flash: qwen3.8-flash
   qwen-plan-flash: qwen-plan-3.8-flash
@@ -1879,13 +1759,11 @@ aliases:
   glm: glm-plan-5.4
   glm-5.4: glm-plan-5.4
   glm-5.3: glm-plan-5.3
-  glm-5.2: glm-plan-5.2
   zhipu: glm-plan-5.4
   chatglm: glm-plan-5.4
   glm-plan: glm-plan-5.4
   glm-plan-5.4: glm-plan-5.4
   glm-plan-5.3: glm-plan-5.3
-  glm-plan-5.2: glm-plan-5.2
   glm-flash: glm-plan-5.3-flash
   glm-5.3-flash: glm-plan-5.3-flash
   glm-plan-flash: glm-plan-5.3-flash
@@ -1893,21 +1771,18 @@ aliases:
   glm-global: glm-global-5.4
   glm-global-5.4: glm-global-5.4
   glm-global-5.3: glm-global-5.3
-  glm-global-5.2: glm-global-5.2
   glm-global-flash: glm-global-5.3-flash
   glm-global-5.3-flash: glm-global-5.3-flash
   zai-flash: glm-global-5.3-flash
   zai: glm-global-5.4
   z-ai: glm-global-5.4
-  step: step-5-preview
-  step-5: step-5-preview
-  step5: step-5-preview
-  step-5-preview: step-5-preview
-  stepfun: step-5-preview
-  step-plan: step-plan-5-preview
-  step-plan-5: step-plan-5-preview
-  step-plan-5-preview: step-plan-5-preview
-  stepplan: step-plan-5-preview
+  step: step-5
+  step-5: step-5
+  step5: step-5
+  stepfun: step-5
+  step-plan: step-plan-5
+  step-plan-5: step-plan-5
+  stepplan: step-plan-5
   mimo: mimo-v2.5-pro
   mimo-pro: mimo-v2.5-pro
   mimo-token: mimo-v2.5-pro

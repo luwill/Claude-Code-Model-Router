@@ -8,7 +8,7 @@
 
 **会话中一句话切换 40+ 第三方模型——不用重启，不用改配置文件。**
 
-ccmr 是一个跑在本机的轻量 API 网关：Claude Code 连它，它把请求原样转发给你选的模型（DeepSeek、Kimi、Qwen、GLM、MiniMax、Step、MiMo、豆包 Seed、LongCat，9 家 49 个型号全部预配好）。在会话里 `/model kimi` 回车即切；Key 失效时错误信息直接告诉你「改哪个变量、去哪申请、跑什么命令验证」；配置和 Key 改完约 1 秒热重载。默认只监听 127.0.0.1，全本地。
+ccmr 是一个跑在本机的轻量 API 网关：Claude Code 连它，它把请求原样转发给你选的模型（DeepSeek、Kimi、Qwen、GLM、MiniMax、Step、MiMo、豆包 Seed、LongCat，9 家 40 个型号全部预配好）。在会话里 `/model kimi` 回车即切；Key 失效时错误信息直接告诉你「改哪个变量、去哪申请、跑什么命令验证」；配置和 Key 改完约 1 秒热重载。默认只监听 127.0.0.1，全本地。
 
 **[English](README.md)** · 简体中文
 
@@ -38,7 +38,7 @@ $ ccmr claude        # 进入 Claude Code，会话内任意切：
 |---|---|---|---|
 | 切换模型 | 改文件 + 重启进程 | 改文件 + 重启进程 | **会话内 `/model`，即切即用** |
 | 上下文 | 重启即丢 | 重启即丢 | **保留** |
-| 内置模型 | 手填各家端点/ID | 逐家录入 | **9 家 49 型号预配，别名即选** |
+| 内置模型 | 手填各家端点/ID | 逐家录入 | **9 家 40 型号预配，别名即选** |
 | Key 体检 | 出错才知道 | — | **`ccmr doctor` 逐模型微型真请求** |
 | 401 报错 | 一句透传原文 | — | **原文保留 + 指明改哪个变量/去哪申请** |
 | 用量统计 | — | — | **按模型请求数/错误/tokens** |
@@ -217,40 +217,31 @@ ccmr claude --print --output-format json "你的问题"
 |--------|----------|------|--------|
 | `deepseek-v4-pro` | `deepseek`, `deepseek-v4`, `deepseek-pro`, `ds` | DeepSeek V4 Pro（官方计划下线，09-14 12:00 起路由到 V4.1 Flash） | DeepSeek |
 | `deepseek-flash` | `deepseek-chat`, `deepseek-4.1-flash`, `ds-4.1`, `deepseek-vision`, `ds-vision`, `deepseek-v4-flash` | DeepSeek V4.1 Flash（原生多模态） | DeepSeek |
+| `kimi-k3.1-pro` | `kimi`, `moonshot`, `kimi-k3.1`, `k3.1`, `k3.1-pro` | Kimi K3.1 Pro | Moonshot（国际站） |
 | `kimi-k3` | `k3` | Kimi K3 | Moonshot（国际站） |
-| `kimi-k2.6` | `kimi`, `kimi-k2`, `moonshot` | Kimi K2.6 | Moonshot（国际站） |
-| `kimi-k2.7-code` | `kimi-code`, `k2.7-code` | Kimi K2.7 Code | Moonshot（国际站） |
-| `kimi-k2.7-code-highspeed` | `kimi-highspeed`, `k2.7-highspeed` | Kimi K2.7 Code HighSpeed | Moonshot（国际站） |
-| `kimi-cn-k3` | `kimi-cn`, `moonshot-cn`, `k3-cn` | Kimi K3 | Moonshot（国内开放平台） |
-| `kimi-cn-k2.6` | - | Kimi K2.6 | Moonshot（国内开放平台） |
-| `kimi-cn-k2.7-code` | - | Kimi K2.7 Code | Moonshot（国内开放平台） |
-| `kimi-cn-k2.7-code-highspeed` | - | Kimi K2.7 Code HighSpeed | Moonshot（国内开放平台） |
-| `kimi-plan-k3-1m` | `kimi-plan` | Kimi K3 1M（Allegretto 及以上） | Kimi Code 会员订阅 |
+| `kimi-cn-k3.1-pro` | `kimi-cn`, `moonshot-cn`, `k3.1-cn` | Kimi K3.1 Pro | Moonshot（国内开放平台） |
+| `kimi-cn-k3` | `k3-cn` | Kimi K3 | Moonshot（国内开放平台） |
+| `kimi-plan-k3.1-pro` | `kimi-plan` | Kimi K3.1 Pro | Kimi Code 会员订阅 |
+| `kimi-plan-k3-1m` | - | Kimi K3 1M（Allegretto 及以上） | Kimi Code 会员订阅 |
 | `kimi-plan-k3` | - | Kimi K3 256K（Moderato 及以上） | Kimi Code 会员订阅 |
-| `kimi-plan-for-coding` | `kimi-for-coding` | Kimi K2.7 Code（全档位） | Kimi Code 会员订阅 |
-| `kimi-plan-for-coding-highspeed` | `kimi-plan-highspeed` | Kimi K2.7 Code HighSpeed（Allegretto 及以上） | Kimi Code 会员订阅 |
 | `minimax-m3` | `minimax`, `minimax-cn`, `mm` | MiniMax M3 | MiniMax CN |
 | `minimax-m3.1-flash` | `minimax-flash`, `minimax-m3.1`, `mm-flash` | MiniMax M3.1 Flash（强制开启 thinking） | MiniMax CN |
 | `minimax-global-m3` | `minimax-global`, `minimax-io` | MiniMax M3 | MiniMax Global |
 | `minimax-global-m3.1-flash` | `minimax-global-flash`, `minimax-global-m3.1`, `minimax-io-flash` | MiniMax M3.1 Flash（强制开启 thinking） | MiniMax Global |
-| `qwen4-max` | `qwen`, `tongyi`, `qwen4` | Qwen4 Max | 阿里云（按量付费） |
+| `qwen4-max` | `qwen`, `tongyi`, `qwen4`, `qwen-max` | Qwen4 Max | 阿里云（按量付费） |
 | `qwen3.8-max` | `qwen3.8` | Qwen3.8 Max | 阿里云（按量付费） |
-| `qwen3.7-max` | `qwen-max`, `qwen3.7` | Qwen3.7 Max | 阿里云（按量付费） |
 | `qwen3.8-flash` | `qwen-flash` | Qwen3.8 Flash（多模态，支持图片/视频输入） | 阿里云（按量付费） |
 | `qwen-plan-4-max` | `qwen-plan`, `qwen-plan-4`, `qwen-plan-max` | Qwen4 Max | 千问 Token Plan（订阅） |
 | `qwen-plan-3.8-max` | `qwen-plan-3.8` | Qwen3.8 Max | 千问 Token Plan（订阅） |
-| `qwen-plan-3.7-max` | `qwen-plan-3.7` | Qwen3.7 Max | 千问 Token Plan（订阅） |
 | `qwen-plan-3.8-flash` | `qwen-plan-flash` | Qwen3.8 Flash（多模态，支持图片/视频输入） | 千问 Token Plan（订阅） |
 | `glm-plan-5.4` | `glm-plan`, `glm`, `glm-5.4`, `zhipu`, `chatglm` | GLM-5.4 | 智谱 GLM Coding Plan（订阅） |
 | `glm-plan-5.3` | `glm-5.3` | GLM-5.3 | 智谱 GLM Coding Plan（订阅） |
-| `glm-plan-5.2` | `glm-5.2` | GLM-5.2 | 智谱 GLM Coding Plan（订阅） |
 | `glm-plan-5.3-flash` | `glm-flash`, `glm-5.3-flash`, `glm-plan-flash` | GLM-5.3-Flash（原生多模态） | 智谱 GLM Coding Plan（订阅） |
 | `glm-global-5.4` | `glm-global`, `zai`, `z-ai` | GLM-5.4 | Z.ai（国际） |
 | `glm-global-5.3` | - | GLM-5.3 | Z.ai（国际） |
-| `glm-global-5.2` | - | GLM-5.2 | Z.ai（国际） |
 | `glm-global-5.3-flash` | `glm-global-flash`, `zai-flash` | GLM-5.3-Flash（原生多模态） | Z.ai（国际） |
-| `step-5-preview` | `step`, `step-5`, `step5`, `stepfun` | Step 5 Preview（1M 上下文，支持图片输入） | 阶跃星辰(按量付费) |
-| `step-plan-5-preview` | `step-plan`, `step-plan-5`, `stepplan` | Step 5 Preview (Step Plan) | 阶跃星辰(订阅) |
+| `step-5` | `step`, `step5`, `stepfun` | Step 5（1M 上下文，支持图片/视频输入） | 阶跃星辰(按量付费) |
+| `step-plan-5` | `step-plan`, `stepplan` | Step 5 (Step Plan) | 阶跃星辰(订阅) |
 | `mimo-v2.5-pro` | `mimo`, `mimo-pro`, `mimo-token-sgp`, `xiaomi` | MiMo V2.5 Pro | MiMo Token Plan SGP |
 | `mimo-v2.5` | `mimo-v2` | MiMo V2.5 | MiMo Token Plan SGP |
 | `mimo-token-cn-v2.5-pro` | `mimo-token-cn`, `mimo-cn` | MiMo V2.5 Pro | MiMo Token Plan CN |
@@ -268,20 +259,17 @@ ccmr claude --print --output-format json "你的问题"
 |------|----------------|-------------------|
 | DeepSeek V4 Pro | 1M | 384K |
 | DeepSeek V4.1 Flash | 1M | 384K |
+| Kimi K3.1 Pro (国际站 / 国内 / Coding Plan) | 1M | 1M（默认 128K） |
 | Kimi K3 (国际站 / 国内) | 1M | 1M（默认 128K） |
-| Kimi K2.6 (国际站 / 国内) | 256K | 32K |
-| Kimi K2.7 Code / HighSpeed (国际站 / 国内) | 256K | 32K |
 | Kimi K3 (Coding Plan `kimi-plan-k3-1m` / `kimi-plan-k3`) | 1M / 256K（按档位） | 1M / 128K |
-| Kimi K2.7 Code / HighSpeed (Coding Plan) | 256K | 32K |
 | MiniMax M3 (CN / Global) | 1M | 128K |
 | MiniMax M3.1 Flash (CN / Global) | 1M | 512K |
 | Qwen4 Max (按量付费 / Token Plan) | 1M | 256K（思考+回答合计；非思考 128K） |
 | Qwen3.8 Max (按量付费 / Token Plan) | 1M | 64K |
-| Qwen3.7 Max (按量付费 / Token Plan) | 1M | 64K |
 | Qwen3.8 Flash (按量付费 / Token Plan) | 1M | 128K |
-| GLM-5.4 / GLM-5.3 / GLM-5.2 (Coding Plan / 国际) | 1M | 128K |
+| GLM-5.4 / GLM-5.3 (Coding Plan / 国际) | 1M | 128K |
 | GLM-5.3-Flash (Coding Plan / 国际) | 1M | 128K |
-| Step 3.7 Flash (按量付费 / Step Plan) | 256K | 384K |
+| Step 5 (按量付费 / Step Plan) | 1M | 64K |
 | MiMo V2.5 Pro | 1M | 128K |
 | MiMo V2.5 | 1M | 128K |
 | Doubao Seed 2.1 Pro / Turbo (按量付费 / Agent Plan) | 256K | 256K |
@@ -296,8 +284,8 @@ Claude Code 内置的 `Web Search` 是 **Anthropic 服务端工具**（`web_sear
 | Moonshot 国内（kimi-cn-k3） | ✅ 支持 | 返回 `server_tool_use` + `web_search_tool_result`，搜到实时结果 |
 | DeepSeek | ✅ 支持 | 同上 |
 | MiniMax CN（minimax-m3） | ✅ 支持 | 同上 |
-| 智谱 GLM（glm-plan-5.2） | ❌ 不支持 | 工具被静默忽略，模型回答"无法联网"，Claude Code 显示 `Did 0 searches` |
-| Qwen 按量付费（qwen3.7-max） | ❌ 不支持 | 同上 |
+| 智谱 GLM（实测于 GLM-5.2） | ❌ 不支持 | 工具被静默忽略，模型回答"无法联网"，Claude Code 显示 `Did 0 searches` |
+| Qwen 按量付费（实测于 Qwen3.7 Max） | ❌ 不支持 | 同上 |
 
 其余供应商（Kimi 国际站、GLM Global、Step、MiMo、Doubao Seed、MiniMax Global）未实测，以实际行为为准；供应商随时可能补齐支持。
 
@@ -383,7 +371,7 @@ providers:
     variants:
       v4-pro:
         model_id: deepseek-v4-pro
-        fallback: [kimi-k2.6, glm-5.2]  # 依次降级
+        fallback: [kimi-k3.1-pro, glm-5.3]  # 依次降级
 ```
 
 #### OpenAI 兼容接口
@@ -494,12 +482,12 @@ npx claude-code-model-router claude
 /model glm-flash  # 切换到 GLM-5.3-Flash（智谱 Coding Plan 订阅，原生多模态）
 /model seed       # 切换到 Doubao Seed 2.1 Pro（火山方舟 按量付费）
 /model seed-plan  # 切换到 Doubao Seed 2.1 Pro（火山方舟 Agent Plan 订阅）
-/model step       # 切换到 Step 5 Preview（按量付费）
-/model step-plan  # 切换到 Step 5 Preview（Step Plan 订阅）
+/model step       # 切换到 Step 5（按量付费）
+/model step-plan  # 切换到 Step 5（Step Plan 订阅）
 /model longcat    # 切换到 LongCat 2.5（美团，1M 上下文）
-/model kimi       # 切换到 Kimi K2.6
-/model kimi-code  # 切换到 Kimi K2.7 Code（编程专用）
-/model kimi-highspeed # 切换到 Kimi K2.7 Code HighSpeed（约 6 倍速）
+/model kimi       # 切换到 Kimi K3.1 Pro（国际站）
+/model kimi-cn    # 切换到 Kimi K3.1 Pro（国内开放平台）
+/model kimi-plan  # 切换到 Kimi K3.1 Pro（Kimi Code 会员订阅）
 /model minimax    # 切换到 MiniMax M3（国内 Token Plan）
 /model minimax-global # 切换到 MiniMax M3（海外）
 /model mimo       # 切换到 MiMo V2.5 Pro（Token Plan SGP）
@@ -511,25 +499,22 @@ npx claude-code-model-router claude
 /model deepseek-flash            # DeepSeek V4.1 Flash（别名 deepseek-chat / ds-4.1 / deepseek-vision）
 /model glm-plan-5.4              # GLM-5.4（智谱 Coding Plan 订阅）
 /model glm-plan-5.3              # GLM-5.3（智谱 Coding Plan 订阅）
-/model glm-plan-5.2              # GLM-5.2（智谱 Coding Plan 订阅）
 /model glm-plan-5.3-flash        # GLM-5.3-Flash（智谱 Coding Plan 订阅；别名 glm-flash）
 /model glm-global-5.4            # GLM-5.4（国际 Z.ai）
 /model glm-global-5.3            # GLM-5.3（国际 Z.ai）
-/model glm-global-5.2            # GLM-5.2（国际 Z.ai）
 /model glm-global-5.3-flash      # GLM-5.3-Flash（国际 Z.ai；别名 glm-global-flash）
-/model step-5-preview            # Step 5 Preview（按量付费；别名 step、step-5）
-/model step-plan-5-preview       # Step 5 Preview（Step Plan 订阅；别名 step-plan）
+/model step-5                    # Step 5（按量付费；别名 step、step5）
+/model step-plan-5               # Step 5（Step Plan 订阅；别名 step-plan）
 /model minimax-m3                # MiniMax M3
 /model minimax-global-m3         # MiniMax M3 Global
-/model kimi-k2.6                 # Kimi K2.6
-/model kimi-k2.7-code            # Kimi K2.7 Code
-/model kimi-k2.7-code-highspeed  # Kimi K2.7 Code HighSpeed
+/model kimi-k3.1-pro             # Kimi K3.1 Pro（国际站）
+/model kimi-cn-k3.1-pro          # Kimi K3.1 Pro（国内开放平台）
+/model kimi-plan-k3.1-pro        # Kimi K3.1 Pro（Kimi Code 会员订阅）
+/model kimi-k3                   # Kimi K3
 /model qwen4-max                 # Qwen4 Max（按量付费；别名 qwen / qwen4）
 /model qwen3.8-max               # Qwen3.8 Max（按量付费；别名 qwen3.8）
-/model qwen3.7-max               # Qwen3.7 Max（按量付费）
 /model qwen-plan-4-max           # Qwen4 Max（Token Plan 订阅）
 /model qwen-plan-3.8-max         # Qwen3.8 Max（Token Plan 订阅）
-/model qwen-plan-3.7-max         # Qwen3.7 Max（Token Plan 订阅）
 /model qwen3.8-flash             # Qwen3.8 Flash（按量付费；别名 qwen-flash）
 /model qwen-plan-3.8-flash       # Qwen3.8 Flash（Token Plan 订阅；别名 qwen-plan-flash）
 /model seed-2.1-pro              # Doubao Seed 2.1 Pro（按量付费）
@@ -619,6 +604,24 @@ Key 只配在某个项目目录的 `.env` 里时，网关是项目级的，换�
 DeepSeek Anthropic 兼容接口会忽略 `metadata` 字段，但某些 Claude Code 会话会携带包含特殊字符的 `metadata.user_id`，导致 DeepSeek 在请求校验阶段返回 400。路由器会在转发 DeepSeek 请求前移除该元数据，不影响上下文、工具调用或模型输出。
 
 ## 更新日志
+
+### v1.27.0
+
+- **新增 Kimi K3.1 Pro 并设为 Kimi 默认**（月之暗面 2026-10-23 发布）：
+  - 三个出口都加了：国际站 `kimi-k3.1-pro`（`kimi` / `moonshot` / `k3.1`）、国内开放平台 `kimi-cn-k3.1-pro`（`kimi-cn` / `k3.1-cn`）、Kimi Code 会员订阅 `kimi-plan-k3.1-pro`（`kimi-plan`，上游 ID 为纯 `k3.1-pro`）
+  - 1M 上下文（各平台 `/v1/models` 均报 `context_length: 1048576`），最大输出可用满整个窗口（[百炼模型页](https://help.aliyun.com/zh/model-studio/kimi-k3-1-pro-by-moonshot)：`max_tokens` 最大 1,048,576，默认 131,072）；始终开启思考
+  - 双倍计费的 `k3.1-pro-highspeed` 未接入
+  - 实测：国内 `ccmr doctor kimi-cn-k3.1-pro` 通过；Claude Code 形态两轮请求（thinking + tools + 流式）正常完成 `tool_use` 往返。国际站无 Key、Kimi Code 订阅已过期（上游 403），未实测
+- **新增 Step 5 正式版，替代 Step 5 Preview**（阶跃星辰 2026-12-01 正式开放）：
+  - 按量付费 `step-5`（`step` / `step5` / `stepfun`）、Step Plan 订阅 `step-plan-5`（`step-plan` / `stepplan`），上游模型 ID 均为 `step-5`
+  - 参数取自[官方模型页](https://platform.stepfun.com/docs/zh/guides/models/step-5)：1M 上下文、最大输出 64K（`/v1/models` 报 `max_output_tokens: 64000`），支持文本/图片/视频输入
+  - 实测：按量付费 `ccmr doctor step-5` 通过，Claude Code 形态两轮请求正常；Step Plan 测试账号无有效订阅（上游 400），未实测
+- **移除 14 个旧型号**：
+  - Kimi K2.6 / K2.7 Code / K2.7 Code HighSpeed：国际站、国内开放平台各 3 个，以及 Kimi Code 订阅的 `kimi-plan-for-coding` / `kimi-plan-for-coding-highspeed`；别名 `kimi-k2` / `kimi-code` / `kimi-highspeed` / `kimi-for-coding` 等一并移除
+  - Qwen3.7 Max（`qwen3.7-max` / `qwen-plan-3.7-max`）；`qwen-max` 改指向 `qwen4-max`
+  - GLM-5.2（`glm-plan-5.2` / `glm-global-5.2`）
+  - Step 5 Preview（`step-5-preview` / `step-plan-5-preview`）
+- **升级说明**：`ccmr init` 生成的旧 `models.yaml` 自带 provider 块和别名，升级后照常加载，但旧型号与旧别名仍以你的文件为准（例如 `step-5` 可能仍被旧别名指向 `step-5-preview`）。想用新默认，删掉文件里对应的 provider 块与别名，或重新 `ccmr init`。手写配置里若有别名或 fallback 指向已移除的型号，加载时会报错并指出是哪一项
 
 ### v1.26.0
 

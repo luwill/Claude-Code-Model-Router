@@ -72,7 +72,7 @@ describe('discoverGateways', () => {
       pid: 4242,
       default_model: 'deepseek-v4-pro',
       config_file: '/home/u/.ccmr/models.yaml',
-      models: { 'deepseek-v4-pro': 'available', 'kimi-k2.6': 'no_api_key' },
+      models: { 'deepseek-v4-pro': 'available', 'kimi-k3.1-pro': 'no_api_key' },
     });
 
     const found = await discoverGateways([port]);

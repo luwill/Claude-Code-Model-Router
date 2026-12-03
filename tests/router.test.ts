@@ -191,7 +191,7 @@ describe('ModelRouter.resolveRoute', () => {
     process.env.KIMI_API_KEY = '';
     const localRouter = new ModelRouter(new ConfigManager(null));
     try {
-      localRouter.resolveRoute('kimi-k2.6');
+      localRouter.resolveRoute('kimi-k3.1-pro');
       expect.unreachable('should have thrown');
     } catch (error) {
       expect(error).toBeInstanceOf(RouterError);
@@ -204,9 +204,9 @@ describe('ModelRouter.resolveRoute', () => {
     process.env.KIMI_API_KEY = 'sk-live';
     const localManager = new ConfigManager(null);
     const localRouter = new ModelRouter(localManager);
-    const route = localRouter.resolveRoute('kimi-code');
-    expect(route.name).toBe('kimi-k2.7-code');
-    expect(route.config.model_id).toBe('kimi-k2.7-code');
+    const route = localRouter.resolveRoute('moonshot');
+    expect(route.name).toBe('kimi-k3.1-pro');
+    expect(route.config.model_id).toBe('kimi-k3.1-pro');
     expect(route.apiKey).toBe('sk-live');
   });
 
@@ -216,14 +216,14 @@ describe('ModelRouter.resolveRoute', () => {
     process.env.KIMI_API_KEY = '';
     const localRouter = new ModelRouter(new ConfigManager(null));
     try {
-      localRouter.resolveRoute('kimi-k2.6');
+      localRouter.resolveRoute('kimi-k3.1-pro');
       expect.unreachable('should have thrown');
     } catch (error) {
       expect(error).toBeInstanceOf(RouterError);
       const message = (error as RouterError).message;
       expect(message).toContain('KIMI_API_KEY');
       expect(message).toContain('https://platform.kimi.ai/');
-      expect(message).toContain('ccmr doctor kimi-k2.6');
+      expect(message).toContain('ccmr doctor kimi-k3.1-pro');
     }
   });
 });
@@ -405,12 +405,12 @@ describe('ModelRouter capability enforcement', () => {
     const localManager = new ConfigManager(null);
     process.env.KIMI_API_KEY = 'sk-test';
     localManager.reloadApiKeys();
-    localManager.getConfig().models['kimi-k2.6'].supports_streaming = false;
+    localManager.getConfig().models['kimi-k3.1-pro'].supports_streaming = false;
     const localRouter = new ModelRouter(localManager);
     const events: string[] = [];
 
     for await (const event of localRouter.forwardStream(
-      makeRequest({ model: 'kimi-k2.6', stream: true }),
+      makeRequest({ model: 'kimi-k3.1-pro', stream: true }),
       {}
     )) {
       events.push(event);

@@ -157,7 +157,7 @@ providers:
       // provider-key duplicate entries (doc-ok === doc-ok-v1) are not double-checked
       expect(names).not.toContain('doc-ok');
       // default models without keys are reported as skipped, not silently dropped
-      const kimi = results.find((r) => r.model === 'kimi-k2.6');
+      const kimi = results.find((r) => r.model === 'kimi-k3.1-pro');
       expect(kimi?.status).toBe('skipped');
     } finally {
       for (const [key, value] of saved) {
