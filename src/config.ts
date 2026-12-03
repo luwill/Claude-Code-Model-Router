@@ -158,6 +158,16 @@ export const DEFAULT_CONFIG: RouterConfig = {
       supports_tools: true,
       default_variant: 'm3',
       variants: {
+        // MiniMax-M4 (pre-release; listed in the CN and global Anthropic API
+        // docs): 3T-parameter flagship, 1M context. Upstream rejects
+        // max_tokens > 262144 (error 2013, probed 2026-12-03) and refuses
+        // thinking.type "disabled". Verified live on the CN endpoint.
+        m4: {
+          display_name: 'MiniMax M4',
+          model_id: 'MiniMax-M4',
+          max_tokens: 262144,
+          context_window: 1000000,
+        },
         m3: {
           display_name: 'MiniMax M3',
           model_id: 'MiniMax-M3',
@@ -184,6 +194,12 @@ export const DEFAULT_CONFIG: RouterConfig = {
       supports_tools: true,
       default_variant: 'm3',
       variants: {
+        m4: {
+          display_name: 'MiniMax M4 (Global)',
+          model_id: 'MiniMax-M4',
+          max_tokens: 262144,
+          context_window: 1000000,
+        },
         m3: {
           display_name: 'MiniMax M3 (Global)',
           model_id: 'MiniMax-M3',
@@ -649,6 +665,11 @@ export const DEFAULT_CONFIG: RouterConfig = {
     'minimax-global-m3.1': 'minimax-global-m3.1-flash',
     'minimax-global-m3.1-flash': 'minimax-global-m3.1-flash',
     'minimax-io-flash': 'minimax-global-m3.1-flash',
+    'minimax-m4': 'minimax-m4',
+    m4: 'minimax-m4',
+    'mm-m4': 'minimax-m4',
+    'minimax-global-m4': 'minimax-global-m4',
+    'minimax-io-m4': 'minimax-global-m4',
     qwen: 'qwen4-max',
     tongyi: 'qwen4-max',
     qwen4: 'qwen4-max',
@@ -1402,6 +1423,12 @@ providers:
     auth_type: bearer
     default_variant: m3
     variants:
+      # MiniMax-M4（预发布，官方 Anthropic 接口文档已列出）：1M 上下文，上游限制 max_tokens ≤ 262144，思考不可关闭
+      m4:
+        display_name: "MiniMax M4"
+        model_id: MiniMax-M4
+        max_tokens: 262144
+        context_window: 1000000
       m3:
         display_name: "MiniMax M3"
         model_id: MiniMax-M3
@@ -1423,6 +1450,11 @@ providers:
     auth_type: bearer
     default_variant: m3
     variants:
+      m4:
+        display_name: "MiniMax M4 (Global)"
+        model_id: MiniMax-M4
+        max_tokens: 262144
+        context_window: 1000000
       m3:
         display_name: "MiniMax M3 (Global)"
         model_id: MiniMax-M3
@@ -1804,6 +1836,11 @@ aliases:
   minimax-global-m3.1: minimax-global-m3.1-flash
   minimax-global-m3.1-flash: minimax-global-m3.1-flash
   minimax-io-flash: minimax-global-m3.1-flash
+  minimax-m4: minimax-m4
+  m4: minimax-m4
+  mm-m4: minimax-m4
+  minimax-global-m4: minimax-global-m4
+  minimax-io-m4: minimax-global-m4
   qwen: qwen4-max
   tongyi: qwen4-max
   qwen4: qwen4-max

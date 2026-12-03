@@ -8,7 +8,7 @@
 
 **会话中一句话切换 40+ 第三方模型——不用重启，不用改配置文件。**
 
-ccmr 是一个跑在本机的轻量 API 网关：Claude Code 连它，它把请求原样转发给你选的模型（DeepSeek、Kimi、Qwen、GLM、MiniMax、Step、MiMo、豆包 Seed、LongCat，9 家 40 个型号全部预配好）。在会话里 `/model kimi` 回车即切；Key 失效时错误信息直接告诉你「改哪个变量、去哪申请、跑什么命令验证」；配置和 Key 改完约 1 秒热重载。默认只监听 127.0.0.1，全本地。
+ccmr 是一个跑在本机的轻量 API 网关：Claude Code 连它，它把请求原样转发给你选的模型（DeepSeek、Kimi、Qwen、GLM、MiniMax、Step、MiMo、豆包 Seed、LongCat，9 家 42 个型号全部预配好）。在会话里 `/model kimi` 回车即切；Key 失效时错误信息直接告诉你「改哪个变量、去哪申请、跑什么命令验证」；配置和 Key 改完约 1 秒热重载。默认只监听 127.0.0.1，全本地。
 
 **[English](README.md)** · 简体中文
 
@@ -38,7 +38,7 @@ $ ccmr claude        # 进入 Claude Code，会话内任意切：
 |---|---|---|---|
 | 切换模型 | 改文件 + 重启进程 | 改文件 + 重启进程 | **会话内 `/model`，即切即用** |
 | 上下文 | 重启即丢 | 重启即丢 | **保留** |
-| 内置模型 | 手填各家端点/ID | 逐家录入 | **9 家 40 型号预配，别名即选** |
+| 内置模型 | 手填各家端点/ID | 逐家录入 | **9 家 42 型号预配，别名即选** |
 | Key 体检 | 出错才知道 | — | **`ccmr doctor` 逐模型微型真请求** |
 | 401 报错 | 一句透传原文 | — | **原文保留 + 指明改哪个变量/去哪申请** |
 | 用量统计 | — | — | **按模型请求数/错误/tokens** |
@@ -224,8 +224,10 @@ ccmr claude --print --output-format json "你的问题"
 | `kimi-plan-k3.1-pro` | `kimi-plan` | Kimi K3.1 Pro | Kimi Code 会员订阅 |
 | `kimi-plan-k3-1m` | - | Kimi K3 1M（Allegretto 及以上） | Kimi Code 会员订阅 |
 | `kimi-plan-k3` | - | Kimi K3 256K（Moderato 及以上） | Kimi Code 会员订阅 |
+| `minimax-m4` | `m4`, `mm-m4` | MiniMax M4（预发布，强制开启 thinking） | MiniMax CN |
 | `minimax-m3` | `minimax`, `minimax-cn`, `mm` | MiniMax M3 | MiniMax CN |
 | `minimax-m3.1-flash` | `minimax-flash`, `minimax-m3.1`, `mm-flash` | MiniMax M3.1 Flash（强制开启 thinking） | MiniMax CN |
+| `minimax-global-m4` | `minimax-io-m4` | MiniMax M4（预发布，强制开启 thinking） | MiniMax Global |
 | `minimax-global-m3` | `minimax-global`, `minimax-io` | MiniMax M3 | MiniMax Global |
 | `minimax-global-m3.1-flash` | `minimax-global-flash`, `minimax-global-m3.1`, `minimax-io-flash` | MiniMax M3.1 Flash（强制开启 thinking） | MiniMax Global |
 | `qwen4-max` | `qwen`, `tongyi`, `qwen4`, `qwen-max` | Qwen4 Max | 阿里云（按量付费） |
@@ -262,6 +264,7 @@ ccmr claude --print --output-format json "你的问题"
 | Kimi K3.1 Pro (国际站 / 国内 / Coding Plan) | 1M | 1M（默认 128K） |
 | Kimi K3 (国际站 / 国内) | 1M | 1M（默认 128K） |
 | Kimi K3 (Coding Plan `kimi-plan-k3-1m` / `kimi-plan-k3`) | 1M / 256K（按档位） | 1M / 128K |
+| MiniMax M4 (CN / Global) | 1M | 256K |
 | MiniMax M3 (CN / Global) | 1M | 128K |
 | MiniMax M3.1 Flash (CN / Global) | 1M | 512K |
 | Qwen4 Max (按量付费 / Token Plan) | 1M | 256K（思考+回答合计；非思考 128K） |
@@ -505,6 +508,7 @@ npx claude-code-model-router claude
 /model glm-global-5.3-flash      # GLM-5.3-Flash（国际 Z.ai；别名 glm-global-flash）
 /model step-5                    # Step 5（按量付费；别名 step、step5）
 /model step-plan-5               # Step 5（Step Plan 订阅；别名 step-plan）
+/model minimax-m4                # MiniMax M4（预发布；别名 m4）
 /model minimax-m3                # MiniMax M3
 /model minimax-global-m3         # MiniMax M3 Global
 /model kimi-k3.1-pro             # Kimi K3.1 Pro（国际站）
@@ -604,6 +608,13 @@ Key 只配在某个项目目录的 `.env` 里时，网关是项目级的，换�
 DeepSeek Anthropic 兼容接口会忽略 `metadata` 字段，但某些 Claude Code 会话会携带包含特殊字符的 `metadata.user_id`，导致 DeepSeek 在请求校验阶段返回 400。路由器会在转发 DeepSeek 请求前移除该元数据，不影响上下文、工具调用或模型输出。
 
 ## 更新日志
+
+### v1.28.0
+
+- **新增 MiniMax-M4（预发布）**：国内 `minimax-m4`（别名 `m4` / `mm-m4`）与国际 `minimax-global-m4`（`minimax-io-m4`），上游模型 ID `MiniMax-M4`
+  - 官方 [Anthropic 接口文档](https://platform.minimax.cn/docs/api-reference/text-anthropic-api)已列出（3T 总参数，1M 上下文）；最大输出 256K 来自上游报错 `does not support max tokens > 262144 (2013)`；强制开启思考，传 `thinking: disabled` 会返回 400
+  - 尚未正式发布，`minimax` / `minimax-global` 仍指向 M3
+  - 实测：国内 `ccmr doctor minimax-m4` 通过（0.85s），Claude Code 形态两轮请求（思考 + 工具 + 流式，含 `[1m]` 后缀）正常；文档新域名 `api.minimax.cn` 与现用 `api.minimaxi.com` 均返回 200。国际站无 Key，未实测
 
 ### v1.27.0
 

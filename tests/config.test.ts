@@ -771,6 +771,38 @@ describe('GLM-5.4: new flagship default on both plan endpoints', () => {
   });
 });
 
+describe('MiniMax-M4: pre-release flagship on both MiniMax providers', () => {
+  const manager = new ConfigManager(null);
+  const config = manager.getConfig();
+
+  it('routes MiniMax-M4 on the CN and global endpoints', () => {
+    // Anthropic API docs (platform.minimax.cn / platform.minimax.io) list
+    // MiniMax-M4 with a 1,000,000 context; upstream rejects max_tokens above
+    // 262144 (error 2013).
+    for (const [key, base, env] of [
+      ['minimax-m4', 'https://api.minimaxi.com/anthropic', 'MINIMAX_API_KEY'],
+      ['minimax-global-m4', 'https://api.minimax.io/anthropic', 'MINIMAX_GLOBAL_API_KEY'],
+    ]) {
+      const model = config.models[key];
+      expect(model, key).toBeDefined();
+      expect(model.model_id, key).toBe('MiniMax-M4');
+      expect(model.max_tokens, key).toBe(262144);
+      expect(model.context_window, key).toBe(1000000);
+      expect(model.base_url, key).toBe(base);
+      expect(model.api_key_env, key).toBe(env);
+    }
+    for (const alias of ['m4', 'mm-m4', 'minimax-m4']) {
+      expect(manager.resolveModelName(alias), alias).toBe('minimax-m4');
+    }
+    expect(manager.resolveModelName('minimax-io-m4')).toBe('minimax-global-m4');
+  });
+
+  it('keeps M3 as the MiniMax default while M4 is pre-release', () => {
+    expect(manager.resolveModelName('minimax')).toBe('minimax-m3');
+    expect(manager.resolveModelName('minimax-global')).toBe('minimax-global-m3');
+  });
+});
+
 describe('ConfigManager: user config merging', () => {
   it('fails closed when an explicit config path does not exist', () => {
     expect(() => new ConfigManager('/definitely-missing/ccmr-models.yaml')).toThrow(
