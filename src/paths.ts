@@ -14,3 +14,8 @@ export function ccmrHome(): string {
 export function gatewayLogFile(): string {
   return path.join(ccmrHome(), 'gateway.log');
 }
+
+/** Per-request usage journal written by every started gateway (see usage-log.ts). */
+export function usageLogFile(): string {
+  return path.join(ccmrHome(), 'usage.jsonl');
+}

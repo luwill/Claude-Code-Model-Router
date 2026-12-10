@@ -540,7 +540,7 @@ npx claude-code-model-router claude
 | `/v1/messages` | POST | Anthropic Messages API |
 | `/v1/messages/count_tokens` | POST | 转发到所选供应商的兼容 token counting 端点 |
 | `/v1/models` | GET | 列出可用模型 |
-| `/usage` | GET | 按模型的用量统计（请求数 / 错误数 / tokens，网关重启后清零） |
+| `/usage` | GET | 按模型的用量统计（请求数 / 错误数 / tokens，网关重启后清零）；逐请求日志 `~/.ccmr/usage.jsonl` 持久保存 |
 | `/health` | GET | 健康检查；本机或已认证请求额外返回 PID、配置来源和模型状态 |
 
 ## 开发
@@ -608,6 +608,13 @@ Key 只配在某个项目目录的 `.env` 里时，网关是项目级的，换�
 DeepSeek Anthropic 兼容接口会忽略 `metadata` 字段，但某些 Claude Code 会话会携带包含特殊字符的 `metadata.user_id`，导致 DeepSeek 在请求校验阶段返回 400。路由器会在转发 DeepSeek 请求前移除该元数据，不影响上下文、工具调用或模型输出。
 
 ## 更新日志
+
+### v1.29.0
+
+- **新增用量日志**：`ccmr start` 启动的网关把每次上游尝试追加为一行 JSON，写到 `~/.ccmr/usage.jsonl`（随 `CCMR_HOME`）：路由名与上游模型、结果（`ok` / `client_abort` / `timeout` / `upstream_error` / `connection_error` / `error`）、线上返回的完整 usage（含缓存计数）、上游 `message_id`，以及 Claude Code 在 `metadata.user_id` 里带的会话 ID
+  - 客户端中途放弃或超时的请求保留已收到的 usage；没到上游就被拒绝的请求（模型不存在、请求体非法）不记录；故障转移每次尝试各记一行
+  - 起因：`GET /usage` 重启清零、不含 `cache_read_input_tokens`，也看不到客户端没有落盘的响应——而这部分用量厂商照样计费。对账工具按 `message_id` 匹配日志与客户端记录，把差额补上
+  - 不写任何提示词或回复内容；写日志失败不影响请求。文件到 64 MB 轮转，上一代保留为 `usage.1.jsonl`
 
 ### v1.28.0
 

@@ -13,6 +13,7 @@ const node_crypto_1 = __importDefault(require("node:crypto"));
 const paths_js_1 = require("./paths.js");
 const router_js_1 = require("./router.js");
 const usage_js_1 = require("./usage.js");
+const usage_log_js_1 = require("./usage-log.js");
 const version_js_1 = require("./version.js");
 const watcher_js_1 = require("./watcher.js");
 const logging_js_1 = require("./logging.js");
@@ -119,7 +120,7 @@ function createServer(configManager, options = {}) {
     const app = (0, express_1.default)();
     const instanceId = options.instanceId ?? (0, gateway_identity_js_1.newGatewayInstanceId)();
     const usageTracker = new usage_js_1.UsageTracker();
-    const router = new router_js_1.ModelRouter(configManager, usageTracker);
+    const router = new router_js_1.ModelRouter(configManager, usageTracker, options.usageLog);
     // Optional inbound auth: when CCMR_REQUIRED_AUTH_TOKEN is set, /v1/* and
     // /usage require it. /health is always reachable so liveness probes work
     // without credentials.
@@ -414,7 +415,10 @@ function startServer(configManager, options = {}) {
             'Set CCMR_REQUIRED_AUTH_TOKEN or pass --allow-insecure-network.');
     }
     const instanceId = (0, gateway_identity_js_1.newGatewayInstanceId)();
-    const app = createServer(configManager, { instanceId });
+    const app = createServer(configManager, {
+        instanceId,
+        usageLog: new usage_log_js_1.UsageLog((0, paths_js_1.usageLogFile)(), port),
+    });
     const server = app.listen(port, host, () => {
         try {
             (0, gateway_identity_js_1.writeGatewayIdentity)(port, instanceId);

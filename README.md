@@ -271,7 +271,7 @@ Switching models in gateway mode never touches your official setup. In-session s
 | `/v1/messages` | POST | Anthropic Messages API (passthrough) |
 | `/v1/messages/count_tokens` | POST | Forwarded to the vendor's compatible endpoint |
 | `/v1/models` | GET | Model list (what `/model` consumes) |
-| `/usage` | GET | Per-model usage counters (reset on gateway restart) |
+| `/usage` | GET | Per-model usage counters (reset on gateway restart); the per-request journal in `~/.ccmr/usage.jsonl` is persistent |
 | `/health` | GET | Liveness; loopback/authenticated callers also get PID, config source, key status |
 
 ## Troubleshooting
@@ -295,6 +295,13 @@ npm test        # vitest, fast and offline
 ```
 
 ## Changelog
+
+### v1.29.0 — Per-request usage journal
+
+- **Usage journal**: every started gateway appends one JSON line per upstream attempt to `~/.ccmr/usage.jsonl` (follows `CCMR_HOME`): route and upstream model, outcome (`ok` / `client_abort` / `timeout` / `upstream_error` / `connection_error` / `error`), the usage exactly as it arrived on the wire — cache counters included — plus the upstream `message_id` and the session id Claude Code sends in `metadata.user_id`.
+  - Requests the client abandoned or that timed out keep whatever usage had already arrived; requests refused before reaching an upstream (unknown model, bad body) write nothing. Failover writes one line per attempt.
+  - Why: `GET /usage` resets on restart, drops `cache_read_input_tokens`, and never sees a request whose response the client did not persist — usage the provider still bills. Accounting tools reconcile the journal by `message_id` and bill the rest.
+  - No prompt or completion text is written; a journaling failure never fails a request. The file rotates at 64 MB, keeping the previous generation as `usage.1.jsonl`.
 
 ### v1.28.0 — MiniMax-M4 (pre-release)
 

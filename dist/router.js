@@ -4,6 +4,7 @@
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ModelRouter = exports.RouterError = void 0;
+const usage_log_js_1 = require("./usage-log.js");
 const logging_js_1 = require("./logging.js");
 const openai_chat_js_1 = require("./openai-chat.js");
 const openai_chat_stream_js_1 = require("./openai-chat-stream.js");
@@ -73,12 +74,45 @@ function linkAbortSignal(controller, signal) {
     }
     return () => signal.removeEventListener('abort', abort);
 }
+/** Journal classification of a failed attempt. */
+function outcomeOf(error) {
+    switch (error.errorType) {
+        case 'request_aborted':
+            return 'client_abort';
+        case 'timeout_error':
+            return 'timeout';
+        case 'connection_error':
+            return 'connection_error';
+        case 'api_error':
+            return 'upstream_error';
+        default:
+            return 'error';
+    }
+}
 class ModelRouter {
     configManager;
     usageTracker;
-    constructor(configManager, usageTracker) {
+    usageLog;
+    constructor(configManager, usageTracker, usageLog) {
         this.configManager = configManager;
         this.usageTracker = usageTracker;
+        this.usageLog = usageLog;
+    }
+    /**
+     * One journal line per upstream attempt, whatever its outcome. Requests the
+     * gateway rejects before reaching an upstream (unknown model, bad body) are
+     * never billed and never journaled.
+     */
+    journal(route, request, startedAt, info) {
+        this.usageLog?.append({
+            ts: new Date(startedAt).toISOString(),
+            ts_end: new Date().toISOString(),
+            model: route.name,
+            provider: route.config.provider_key ?? route.config.provider,
+            model_id: route.config.model_id,
+            session_id: (0, usage_log_js_1.sessionIdOf)(request),
+            ...info,
+        });
     }
     isLoggingEnabled() {
         return (0, logging_js_1.isInfoLoggingEnabled)(this.configManager.getConfig().gateway);
@@ -203,10 +237,20 @@ class ModelRouter {
                 }
                 continue; // Skip fallbacks that are unknown or missing a key
             }
+            const startedAt = Date.now();
             try {
                 const response = await this.attemptRequest(route, request, originalHeaders, signal);
                 onRoute?.(route);
                 this.usageTracker?.record(route.name, response.usage ?? {});
+                this.journal(route, request, startedAt, {
+                    stream: false,
+                    outcome: 'ok',
+                    status: 200,
+                    usage: { ...response.usage },
+                    message_id: response.id,
+                    response_model: response.model,
+                    stop_reason: response.stop_reason,
+                });
                 if (this.isLoggingEnabled()) {
                     console.log(`[${route.config.display_name}] Request completed | ` +
                         `Input: ${response.usage?.input_tokens ?? 'N/A'} | ` +
@@ -218,6 +262,14 @@ class ModelRouter {
                 const routerError = error instanceof RouterError
                     ? error
                     : new RouterError('Unknown error occurred', 500, 'internal_error');
+                // unsupported_feature is refused before any upstream is contacted
+                if (routerError.errorType !== 'unsupported_feature') {
+                    this.journal(route, request, startedAt, {
+                        stream: false,
+                        outcome: outcomeOf(routerError),
+                        status: routerError.errorType === 'api_error' ? routerError.statusCode : null,
+                    });
+                }
                 if (routerError.errorType === 'request_aborted') {
                     // The client is gone: not a model failure, so no failover and no
                     // error counters - the /usage stats must reflect upstream health.
@@ -375,6 +427,7 @@ class ModelRouter {
             }
             const url = this.buildUrl(route.config);
             headers.Accept = 'text/event-stream';
+            const startedAt = Date.now();
             const controller = new AbortController();
             const unlinkAbort = linkAbortSignal(controller, signal);
             const connectTimer = setTimeout(() => controller.abort(), timeout);
@@ -392,11 +445,17 @@ class ModelRouter {
                 unlinkAbort();
                 if (signal?.aborted) {
                     // Client disconnect, not a model failure: no error counters.
+                    this.journal(route, request, startedAt, { stream: true, outcome: 'client_abort', status: null });
                     return;
                 }
                 const routerError = error instanceof Error && error.name === 'AbortError'
                     ? new RouterError(`Request timed out after ${timeout / 1000}s`, 504, 'timeout_error')
                     : new RouterError(`Connection error: ${error instanceof Error ? error.message : 'Unknown error'}`, 502, 'connection_error');
+                this.journal(route, request, startedAt, {
+                    stream: true,
+                    outcome: outcomeOf(routerError),
+                    status: null,
+                });
                 this.usageTracker?.recordError(route.name);
                 lastError = routerError;
                 if (i < chain.length - 1) {
@@ -422,6 +481,11 @@ class ModelRouter {
                 const routerError = new RouterError(response.status === 401 || response.status === 403
                     ? `${upstreamMessage} — key rejected. ${keyFixHint(route.name, route.config)}`
                     : upstreamMessage, response.status, 'api_error');
+                this.journal(route, request, startedAt, {
+                    stream: true,
+                    outcome: 'upstream_error',
+                    status: response.status,
+                });
                 this.usageTracker?.recordError(route.name);
                 lastError = routerError;
                 if (isRetryable(routerError) && i < chain.length - 1) {
@@ -434,7 +498,10 @@ class ModelRouter {
             // Connected: stream the body. No failover past this point - the
             // client may already have received partial output.
             try {
-                yield* this.streamBody(route, response, controller, timeout, signal);
+                yield* this.streamBody(route, response, controller, timeout, signal, {
+                    request,
+                    startedAt,
+                });
             }
             finally {
                 unlinkAbort();
@@ -444,12 +511,10 @@ class ModelRouter {
         const message = lastError?.message ?? 'No usable model in fallback chain';
         yield this.formatErrorEvent(lastError?.errorType ?? 'internal_error', message);
     }
-    async *streamBody(route, response, controller, timeoutMs, clientSignal) {
-        if (!response.body) {
-            this.usageTracker?.recordError(route.name);
-            yield this.formatErrorEvent('internal_error', 'No response body');
-            return;
-        }
+    async *streamBody(route, response, controller, timeoutMs, clientSignal, journal) {
+        let outcome = 'ok';
+        let completed = false;
+        let eventCount = 0;
         const usage = { input: 0, output: 0 };
         const translator = isOpenAIChat(route.config)
             ? new openai_chat_stream_js_1.OpenAIChatStreamTranslator(route.config.model_id)
@@ -459,7 +524,6 @@ class ModelRouter {
         const decoder = new TextDecoder();
         let buffer = '';
         let usedByteDecoder = false;
-        let eventCount = 0;
         // Idle watchdog: a stream that stops producing chunks for the full
         // gateway timeout is aborted instead of hanging the connection forever.
         let lastChunkAt = Date.now();
@@ -467,8 +531,14 @@ class ModelRouter {
             if (Date.now() - lastChunkAt > timeoutMs) {
                 controller.abort();
             }
-        }, 1000);
+        }, Math.min(1000, timeoutMs));
         try {
+            if (!response.body) {
+                outcome = 'error';
+                this.usageTracker?.recordError(route.name);
+                yield this.formatErrorEvent('internal_error', 'No response body');
+                return;
+            }
             for await (const value of response.body) {
                 lastChunkAt = Date.now();
                 const chunk = typeof value === 'string'
@@ -506,6 +576,7 @@ class ModelRouter {
                 this.accumulateStreamUsage(out, usage);
                 yield out;
             }
+            completed = true;
             this.usageTracker?.record(route.name, {
                 input_tokens: usage.input,
                 output_tokens: usage.output,
@@ -517,6 +588,7 @@ class ModelRouter {
         catch (error) {
             if (clientSignal?.aborted) {
                 // Client disconnect, not a model failure: no error counters.
+                outcome = 'client_abort';
                 return;
             }
             this.usageTracker?.recordError(route.name);
@@ -531,10 +603,26 @@ class ModelRouter {
                     errorMessage = error.message;
                 }
             }
+            outcome = errorType === 'timeout_error' ? 'timeout' : 'error';
             yield this.formatErrorEvent(errorType, errorMessage);
         }
         finally {
             clearInterval(idleTimer);
+            // The caller only abandons a stream midway when the client is gone.
+            if (!completed && outcome === 'ok')
+                outcome = 'client_abort';
+            if (journal) {
+                this.journal(route, journal.request, journal.startedAt, {
+                    stream: true,
+                    outcome,
+                    status: response.status,
+                    events: eventCount,
+                    usage: usage.raw,
+                    message_id: usage.messageId,
+                    response_model: usage.responseModel,
+                    stop_reason: usage.stopReason ?? null,
+                });
+            }
         }
     }
     /** Pull token counts out of message_start / message_delta SSE events. */
@@ -549,14 +637,26 @@ class ModelRouter {
         try {
             const parsed = JSON.parse(dataLine.slice(5));
             if (parsed.type === 'message_start' && parsed.message?.usage) {
+                // Keep the wire object whole: cache counters and provider extras
+                // ride along for the usage journal.
+                usage.raw = { ...parsed.message.usage };
+                usage.messageId = parsed.message.id;
+                usage.responseModel = parsed.message.model;
                 usage.input += parsed.message.usage.input_tokens ?? 0;
-                usage.output = parsed.message.usage.output_tokens ?? usage.output;
+                usage.output =
+                    parsed.message.usage.output_tokens ?? usage.output;
             }
-            else if (parsed.type === 'message_delta' && parsed.usage) {
+            else if (parsed.type === 'message_delta') {
                 // message_delta reports the cumulative output count; translated
                 // OpenAI streams only learn input tokens here, at the very end.
-                usage.output = parsed.usage.output_tokens ?? usage.output;
-                usage.input = Math.max(usage.input, parsed.usage.input_tokens ?? 0);
+                if (parsed.usage) {
+                    usage.raw = { ...usage.raw, ...parsed.usage };
+                    usage.output = parsed.usage.output_tokens ?? usage.output;
+                    usage.input = Math.max(usage.input, parsed.usage.input_tokens ?? 0);
+                }
+                if (parsed.delta && parsed.delta.stop_reason !== undefined) {
+                    usage.stopReason = parsed.delta.stop_reason;
+                }
             }
         }
         catch {

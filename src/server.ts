@@ -5,9 +5,10 @@
 import express, { Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
 import { ConfigManager } from './config.js';
-import { ccmrHome } from './paths.js';
+import { ccmrHome, usageLogFile } from './paths.js';
 import { ModelRouter, RouterError } from './router.js';
 import { UsageTracker } from './usage.js';
+import { UsageLog } from './usage-log.js';
 import type { MessagesRequest } from './types.js';
 import { VERSION } from './version.js';
 import { ConfigWatcher } from './watcher.js';
@@ -135,13 +136,15 @@ function sendInvalidRequest(res: Response, message: string): void {
 
 export interface CreateServerOptions {
   instanceId?: string;
+  /** Per-request usage journal. Started gateways pass one; embedded and test servers don't. */
+  usageLog?: UsageLog;
 }
 
 export function createServer(configManager: ConfigManager, options: CreateServerOptions = {}) {
   const app = express();
   const instanceId = options.instanceId ?? newGatewayInstanceId();
   const usageTracker = new UsageTracker();
-  const router = new ModelRouter(configManager, usageTracker);
+  const router = new ModelRouter(configManager, usageTracker, options.usageLog);
 
   // Optional inbound auth: when CCMR_REQUIRED_AUTH_TOKEN is set, /v1/* and
   // /usage require it. /health is always reachable so liveness probes work
@@ -489,7 +492,10 @@ export function startServer(
   }
 
   const instanceId = newGatewayInstanceId();
-  const app = createServer(configManager, { instanceId });
+  const app = createServer(configManager, {
+    instanceId,
+    usageLog: new UsageLog(usageLogFile(), port),
+  });
 
   const server = app.listen(port, host, () => {
     try {

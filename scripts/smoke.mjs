@@ -62,7 +62,7 @@ const upstream = http.createServer((req, res) => {
     if (body.stream) {
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       res.write(
-        'event: message_start\ndata: {"type":"message_start","message":{"usage":{"input_tokens":3,"output_tokens":0}}}\n\n'
+        'event: message_start\ndata: {"type":"message_start","message":{"id":"msg_smoke_stream","model":"smoke-001","usage":{"input_tokens":3,"cache_read_input_tokens":400,"output_tokens":0}}}\n\n'
       );
       res.write(
         'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"pong"}}\n\n'
@@ -174,6 +174,25 @@ providers:
   // 6. Usage accounting parsed the stream.
   const usage = await (await fetch(`${base}/usage`)).json();
   check('usage counts both requests', usage.totals.requests === 2, JSON.stringify(usage.totals));
+
+  // 7. Usage journal: one line per upstream attempt, cache counters included.
+  const journalFile = path.join(tmpDir, 'usage.jsonl');
+  const journal = fs.existsSync(journalFile)
+    ? fs.readFileSync(journalFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    : [];
+  check('usage journal has one line per request', journal.length === 2, JSON.stringify(journal));
+  check(
+    'usage journal records the non-streaming attempt',
+    journal[0]?.stream === false && journal[0]?.outcome === 'ok' && journal[0]?.message_id === 'msg_smoke' &&
+      journal[0]?.usage?.input_tokens === 3 && journal[0]?.usage?.output_tokens === 2,
+    JSON.stringify(journal[0])
+  );
+  check(
+    'usage journal keeps cache counters from message_start',
+    journal[1]?.stream === true && journal[1]?.outcome === 'ok' && journal[1]?.message_id === 'msg_smoke_stream' &&
+      journal[1]?.usage?.cache_read_input_tokens === 400 && journal[1]?.usage?.output_tokens === 2,
+    JSON.stringify(journal[1])
+  );
 } finally {
   if (gateway) gateway.kill();
   upstream.close();

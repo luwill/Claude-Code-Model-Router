@@ -3,6 +3,7 @@
  */
 import type { ConfigManager } from './config.js';
 import type { UsageTracker } from './usage.js';
+import type { UsageLog } from './usage-log.js';
 import type { MessagesRequest, MessagesResponse, CountTokensResponse, ErrorResponse, ModelConfig, RouteInfo } from './types.js';
 export declare class RouterError extends Error {
     statusCode: number;
@@ -13,7 +14,14 @@ export declare class RouterError extends Error {
 export declare class ModelRouter {
     private configManager;
     private usageTracker?;
-    constructor(configManager: ConfigManager, usageTracker?: UsageTracker);
+    private usageLog?;
+    constructor(configManager: ConfigManager, usageTracker?: UsageTracker, usageLog?: UsageLog);
+    /**
+     * One journal line per upstream attempt, whatever its outcome. Requests the
+     * gateway rejects before reaching an upstream (unknown model, bad body) are
+     * never billed and never journaled.
+     */
+    private journal;
     private isLoggingEnabled;
     resolveRoute(modelName: string): RouteInfo;
     /**
