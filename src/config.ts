@@ -180,6 +180,13 @@ export const DEFAULT_CONFIG: RouterConfig = {
           max_tokens: 524288,
           context_window: 1000000,
         },
+        // DeepSeek-Flash: Token Plan / M Plan small-model slot (API id DeepSeek-Flash).
+        'deepseek-flash': {
+          display_name: 'DeepSeek Flash',
+          model_id: 'DeepSeek-Flash',
+          max_tokens: 393216,
+          context_window: 1000000,
+        },
       },
     },
     'minimax-global': {
@@ -210,6 +217,12 @@ export const DEFAULT_CONFIG: RouterConfig = {
           display_name: 'MiniMax M3.1 Flash (Global)',
           model_id: 'MiniMax-M3.1-Flash',
           max_tokens: 524288,
+          context_window: 1000000,
+        },
+        'deepseek-flash': {
+          display_name: 'DeepSeek Flash (Global)',
+          model_id: 'DeepSeek-Flash',
+          max_tokens: 393216,
           context_window: 1000000,
         },
       },
@@ -657,14 +670,20 @@ export const DEFAULT_CONFIG: RouterConfig = {
     'minimax-io': 'minimax-global-m3',
     'minimax-global-m3': 'minimax-global-m3',
     mm: 'minimax-m3',
-    'minimax-flash': 'minimax-m3.1-flash',
+    'minimax-flash': 'minimax-deepseek-flash',
     'minimax-m3.1': 'minimax-m3.1-flash',
     'minimax-m3.1-flash': 'minimax-m3.1-flash',
-    'mm-flash': 'minimax-m3.1-flash',
-    'minimax-global-flash': 'minimax-global-m3.1-flash',
+    'minimax-deepseek-flash': 'minimax-deepseek-flash',
+    'minimax-ds-flash': 'minimax-deepseek-flash',
+    'mm-ds-flash': 'minimax-deepseek-flash',
+    'minimax-global-deepseek-flash': 'minimax-global-deepseek-flash',
+    'minimax-global-ds-flash': 'minimax-global-deepseek-flash',
+    'minimax-io-ds-flash': 'minimax-global-deepseek-flash',
+    'mm-flash': 'minimax-deepseek-flash',
+    'minimax-global-flash': 'minimax-global-deepseek-flash',
     'minimax-global-m3.1': 'minimax-global-m3.1-flash',
     'minimax-global-m3.1-flash': 'minimax-global-m3.1-flash',
-    'minimax-io-flash': 'minimax-global-m3.1-flash',
+    'minimax-io-flash': 'minimax-global-deepseek-flash',
     'minimax-m4': 'minimax-m4',
     m4: 'minimax-m4',
     'mm-m4': 'minimax-m4',
@@ -1439,6 +1458,11 @@ providers:
         model_id: MiniMax-M3.1-Flash
         max_tokens: 524288
         context_window: 1000000
+      deepseek-flash:
+        display_name: "DeepSeek Flash"
+        model_id: DeepSeek-Flash
+        max_tokens: 393216
+        context_window: 1000000
 
   minimax-global:
     display_name: MiniMax Global
@@ -1464,6 +1488,11 @@ providers:
         display_name: "MiniMax M3.1 Flash (Global)"
         model_id: MiniMax-M3.1-Flash
         max_tokens: 524288
+        context_window: 1000000
+      deepseek-flash:
+        display_name: "DeepSeek Flash (Global)"
+        model_id: DeepSeek-Flash
+        max_tokens: 393216
         context_window: 1000000
 
   qwen:
@@ -1828,14 +1857,20 @@ aliases:
   minimax-io: minimax-global-m3
   minimax-global-m3: minimax-global-m3
   mm: minimax-m3
-  minimax-flash: minimax-m3.1-flash
+  minimax-flash: minimax-deepseek-flash
   minimax-m3.1: minimax-m3.1-flash
   minimax-m3.1-flash: minimax-m3.1-flash
-  mm-flash: minimax-m3.1-flash
-  minimax-global-flash: minimax-global-m3.1-flash
+  minimax-deepseek-flash: minimax-deepseek-flash
+  minimax-ds-flash: minimax-deepseek-flash
+  mm-ds-flash: minimax-deepseek-flash
+  mm-flash: minimax-deepseek-flash
+  minimax-global-flash: minimax-global-deepseek-flash
   minimax-global-m3.1: minimax-global-m3.1-flash
   minimax-global-m3.1-flash: minimax-global-m3.1-flash
-  minimax-io-flash: minimax-global-m3.1-flash
+  minimax-global-deepseek-flash: minimax-global-deepseek-flash
+  minimax-global-ds-flash: minimax-global-deepseek-flash
+  minimax-io-ds-flash: minimax-global-deepseek-flash
+  minimax-io-flash: minimax-global-deepseek-flash
   minimax-m4: minimax-m4
   m4: minimax-m4
   mm-m4: minimax-m4

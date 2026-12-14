@@ -659,9 +659,8 @@ describe('MiniMax-M3.1-Flash: flash tier on both CN and Global providers', () =>
     expect(model.context_window).toBe(1000000);
     expect(model.base_url).toBe('https://api.minimaxi.com/anthropic');
     expect(model.api_key_env).toBe('MINIMAX_API_KEY');
-    expect(manager.resolveModelName('minimax-flash')).toBe('minimax-m3.1-flash');
     expect(manager.resolveModelName('minimax-m3.1')).toBe('minimax-m3.1-flash');
-    expect(manager.resolveModelName('mm-flash')).toBe('minimax-m3.1-flash');
+    expect(manager.resolveModelName('minimax-m3.1-flash')).toBe('minimax-m3.1-flash');
     expect(manager.resolveModelName('minimax')).toBe('minimax-m3');
   });
 
@@ -675,9 +674,40 @@ describe('MiniMax-M3.1-Flash: flash tier on both CN and Global providers', () =>
     expect(model.context_window).toBe(1000000);
     expect(model.base_url).toBe('https://api.minimax.io/anthropic');
     expect(model.api_key_env).toBe('MINIMAX_GLOBAL_API_KEY');
-    expect(manager.resolveModelName('minimax-global-flash')).toBe('minimax-global-m3.1-flash');
-    expect(manager.resolveModelName('minimax-io-flash')).toBe('minimax-global-m3.1-flash');
+    expect(manager.resolveModelName('minimax-global-m3.1-flash')).toBe('minimax-global-m3.1-flash');
     expect(manager.resolveModelName('minimax-global')).toBe('minimax-global-m3');
+  });
+});
+
+describe('DeepSeek-Flash: Token Plan small-model slot on MiniMax CN and Global', () => {
+  const manager = new ConfigManager(null);
+  const config = manager.getConfig();
+
+  it('adds deepseek-flash to the CN provider and points flash aliases at it', () => {
+    const model = config.models['minimax-deepseek-flash'];
+    expect(model).toBeDefined();
+    expect(model.model_id).toBe('DeepSeek-Flash');
+    expect(model.max_tokens).toBe(393216);
+    expect(model.context_window).toBe(1000000);
+    expect(model.base_url).toBe('https://api.minimaxi.com/anthropic');
+    expect(model.api_key_env).toBe('MINIMAX_API_KEY');
+    expect(manager.resolveModelName('minimax-flash')).toBe('minimax-deepseek-flash');
+    expect(manager.resolveModelName('mm-flash')).toBe('minimax-deepseek-flash');
+    expect(manager.resolveModelName('minimax-ds-flash')).toBe('minimax-deepseek-flash');
+    expect(manager.resolveModelName('minimax-m3.1-flash')).toBe('minimax-m3.1-flash');
+  });
+
+  it('adds deepseek-flash to the Global provider', () => {
+    const model = config.models['minimax-global-deepseek-flash'];
+    expect(model).toBeDefined();
+    expect(model.model_id).toBe('DeepSeek-Flash');
+    expect(model.max_tokens).toBe(393216);
+    expect(model.context_window).toBe(1000000);
+    expect(model.base_url).toBe('https://api.minimax.io/anthropic');
+    expect(model.api_key_env).toBe('MINIMAX_GLOBAL_API_KEY');
+    expect(manager.resolveModelName('minimax-global-flash')).toBe('minimax-global-deepseek-flash');
+    expect(manager.resolveModelName('minimax-io-flash')).toBe('minimax-global-deepseek-flash');
+    expect(manager.resolveModelName('minimax-global-m3.1-flash')).toBe('minimax-global-m3.1-flash');
   });
 });
 
