@@ -185,7 +185,7 @@ export const DEFAULT_CONFIG: RouterConfig = {
     'minimax-plan': {
       display_name: 'MiniMax CN Token Plan',
       provider: 'minimax-plan',
-      base_url: 'https://api.minimaxi.com/anthropic',
+      base_url: 'https://api.minimax.cn/anthropic',
       api_key_env: 'MINIMAX_API_KEY',
       console_url: 'https://platform.minimaxi.com/',
       auth_header: 'Authorization',
@@ -1528,7 +1528,7 @@ providers:
   minimax-plan:
     display_name: MiniMax CN Token Plan
     provider: minimax-plan
-    base_url: https://api.minimaxi.com/anthropic
+    base_url: https://api.minimax.cn/anthropic
     api_key_env: MINIMAX_API_KEY
     console_url: https://platform.minimaxi.com/
     auth_header: Authorization
