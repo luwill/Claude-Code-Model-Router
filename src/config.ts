@@ -182,6 +182,49 @@ export const DEFAULT_CONFIG: RouterConfig = {
         },
       },
     },
+    'minimax-plan': {
+      display_name: 'MiniMax CN Token Plan',
+      provider: 'minimax-plan',
+      base_url: 'https://api.minimax.cn/anthropic',
+      api_key_env: 'MINIMAX_API_KEY',
+      console_url: 'https://platform.minimaxi.com/',
+      auth_header: 'Authorization',
+      auth_type: 'bearer',
+      supports_streaming: true,
+      supports_tools: true,
+      default_variant: 'm3',
+      variants: {
+        // MiniMax-M4 (pre-release; listed in the CN and global Anthropic API
+        // docs): 3T-parameter flagship, 1M context. Upstream rejects
+        // max_tokens > 262144 (error 2013, probed 2026-12-03) and refuses
+        // thinking.type "disabled". Verified live on the CN endpoint.
+        m4: {
+          display_name: 'MiniMax M4',
+          model_id: 'MiniMax-M4',
+          max_tokens: 262144,
+          context_window: 1000000,
+        },
+        m3: {
+          display_name: 'MiniMax M3',
+          model_id: 'MiniMax-M3',
+          max_tokens: 131072,
+          context_window: 1048576,
+        },
+        'm3.1-flash': {
+          display_name: 'MiniMax M3.1 Flash',
+          model_id: 'MiniMax-M3.1-Flash',
+          max_tokens: 524288,
+          context_window: 1000000,
+        },
+        // DeepSeek-Flash: Token Plan / M Plan small-model slot (API id DeepSeek-Flash).
+        'deepseek-flash': {
+          display_name: 'DeepSeek Flash',
+          model_id: 'DeepSeek-Flash',
+          max_tokens: 393216,
+          context_window: 1000000,
+        },
+      },
+    },
     'minimax-global': {
       display_name: 'MiniMax Global',
       provider: 'minimax-global',
@@ -210,6 +253,44 @@ export const DEFAULT_CONFIG: RouterConfig = {
           display_name: 'MiniMax M3.1 Flash (Global)',
           model_id: 'MiniMax-M3.1-Flash',
           max_tokens: 524288,
+          context_window: 1000000,
+        },
+      },
+    },
+    'minimax-global-plan': {
+      display_name: 'MiniMax Global Token Plan',
+      provider: 'minimax-global-plan',
+      base_url: 'https://api.minimax.io/anthropic',
+      api_key_env: 'MINIMAX_GLOBAL_API_KEY',
+      console_url: 'https://platform.minimax.io/',
+      auth_header: 'Authorization',
+      auth_type: 'bearer',
+      supports_streaming: true,
+      supports_tools: true,
+      default_variant: 'm3',
+      variants: {
+        m4: {
+          display_name: 'MiniMax M4 (Global)',
+          model_id: 'MiniMax-M4',
+          max_tokens: 262144,
+          context_window: 1000000,
+        },
+        m3: {
+          display_name: 'MiniMax M3 (Global)',
+          model_id: 'MiniMax-M3',
+          max_tokens: 131072,
+          context_window: 1048576,
+        },
+        'm3.1-flash': {
+          display_name: 'MiniMax M3.1 Flash (Global)',
+          model_id: 'MiniMax-M3.1-Flash',
+          max_tokens: 524288,
+          context_window: 1000000,
+        },
+        'deepseek-flash': {
+          display_name: 'DeepSeek Flash (Global)',
+          model_id: 'DeepSeek-Flash',
+          max_tokens: 393216,
           context_window: 1000000,
         },
       },
@@ -665,6 +746,10 @@ export const DEFAULT_CONFIG: RouterConfig = {
     'minimax-global-m3.1': 'minimax-global-m3.1-flash',
     'minimax-global-m3.1-flash': 'minimax-global-m3.1-flash',
     'minimax-io-flash': 'minimax-global-m3.1-flash',
+    'minimax-plan': 'minimax-plan-deepseek-flash',
+    'minimax-plan-deepseek-flash': 'minimax-plan-deepseek-flash',
+    'minimax-global-plan': 'minimax-global-plan-deepseek-flash',
+    'minimax-global-plan-deepseek-flash': 'minimax-global-plan-deepseek-flash',
     'minimax-m4': 'minimax-m4',
     m4: 'minimax-m4',
     'mm-m4': 'minimax-m4',
@@ -1440,6 +1525,38 @@ providers:
         max_tokens: 524288
         context_window: 1000000
 
+  minimax-plan:
+    display_name: MiniMax CN Token Plan
+    provider: minimax-plan
+    base_url: https://api.minimax.cn/anthropic
+    api_key_env: MINIMAX_API_KEY
+    console_url: https://platform.minimaxi.com/
+    auth_header: Authorization
+    auth_type: bearer
+    default_variant: m3
+    variants:
+      # MiniMax-M4（预发布，官方 Anthropic 接口文档已列出）：1M 上下文，上游限制 max_tokens ≤ 262144，思考不可关闭
+      m4:
+        display_name: "MiniMax M4"
+        model_id: MiniMax-M4
+        max_tokens: 262144
+        context_window: 1000000
+      m3:
+        display_name: "MiniMax M3"
+        model_id: MiniMax-M3
+        max_tokens: 131072
+        context_window: 1048576
+      "m3.1-flash":
+        display_name: "MiniMax M3.1 Flash"
+        model_id: MiniMax-M3.1-Flash
+        max_tokens: 524288
+        context_window: 1000000
+      deepseek-flash:
+        display_name: "DeepSeek Flash"
+        model_id: DeepSeek-Flash
+        max_tokens: 393216
+        context_window: 1000000
+
   minimax-global:
     display_name: MiniMax Global
     provider: minimax-global
@@ -1464,6 +1581,37 @@ providers:
         display_name: "MiniMax M3.1 Flash (Global)"
         model_id: MiniMax-M3.1-Flash
         max_tokens: 524288
+        context_window: 1000000
+
+  minimax-global-plan:
+    display_name: MiniMax Global Token Plan
+    provider: minimax-global-plan
+    base_url: https://api.minimax.io/anthropic
+    api_key_env: MINIMAX_GLOBAL_API_KEY
+    console_url: https://platform.minimax.io/
+    auth_header: Authorization
+    auth_type: bearer
+    default_variant: m3
+    variants:
+      m4:
+        display_name: "MiniMax M4 (Global)"
+        model_id: MiniMax-M4
+        max_tokens: 262144
+        context_window: 1000000
+      m3:
+        display_name: "MiniMax M3 (Global)"
+        model_id: MiniMax-M3
+        max_tokens: 131072
+        context_window: 1048576
+      "m3.1-flash":
+        display_name: "MiniMax M3.1 Flash (Global)"
+        model_id: MiniMax-M3.1-Flash
+        max_tokens: 524288
+        context_window: 1000000
+      deepseek-flash:
+        display_name: "DeepSeek Flash (Global)"
+        model_id: DeepSeek-Flash
+        max_tokens: 393216
         context_window: 1000000
 
   qwen:
@@ -1836,6 +1984,10 @@ aliases:
   minimax-global-m3.1: minimax-global-m3.1-flash
   minimax-global-m3.1-flash: minimax-global-m3.1-flash
   minimax-io-flash: minimax-global-m3.1-flash
+  minimax-plan: minimax-plan-deepseek-flash
+  minimax-plan-deepseek-flash: minimax-plan-deepseek-flash
+  minimax-global-plan: minimax-global-plan-deepseek-flash
+  minimax-global-plan-deepseek-flash: minimax-global-plan-deepseek-flash
   minimax-m4: minimax-m4
   m4: minimax-m4
   mm-m4: minimax-m4
